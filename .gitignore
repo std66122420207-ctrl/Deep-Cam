@@ -1,0 +1,25 @@
+# Runtime data: saved source face, emap caches, local HTTPS cert + private key.
+# Never commit this folder.
+webapp/data/
+
+# Bundled onnxruntime-directml (145 MB of pip packages). Reinstall with:
+#   venv\Scripts\python.exe -m pip install --target webapp\vendor onnxruntime-directml
+webapp/vendor/
+
+# Models live in the original project (DLC_MODELS_DIR), not here.
+models/
+*.onnx
+*.npy
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Local backups and secrets
+ui-backup-*/
+.env
+*.pem
+*.key
+cloudflared/*.json

@@ -1,0 +1,14 @@
+# Extra packages for Deep-Live-Cam Web (on top of requirements.txt / venv)
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+websockets>=12
+cryptography>=42
+qrcode>=7.4
+pillow>=10
+
+# GPU acceleration for the web app is bundled separately so the desktop app's
+# onnxruntime-gpu stays untouched:
+#   venv\Scripts\python.exe -m pip install --target webapp\vendor onnxruntime-directml
+# (Windows + AMD/Intel/NVIDIA via DirectML). Without it the app falls back to
+# the venv onnxruntime (CUDA if usable, otherwise CPU ~2 s/swap).

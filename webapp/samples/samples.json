@@ -1,0 +1,44 @@
+[
+  {
+    "id": "face_a",
+    "name": "ตัวอย่าง A – เวทีโชว์",
+    "file": "face_a.jpg",
+    "thumb": "face_a_thumb.jpg",
+    "credit": "Deep-Live-Cam demo media/live_show.gif"
+  },
+  {
+    "id": "face_b",
+    "name": "ตัวอย่าง B – ภาพยนตร์",
+    "file": "face_b.jpg",
+    "thumb": "face_b_thumb.jpg",
+    "credit": "Deep-Live-Cam demo media/movie.gif"
+  },
+  {
+    "id": "face_c",
+    "name": "ตัวอย่าง C – สตรีมเมอร์",
+    "file": "face_c.jpg",
+    "thumb": "face_c_thumb.jpg",
+    "credit": "Deep-Live-Cam demo media/streamers.gif"
+  },
+  {
+    "id": "face_d",
+    "name": "ตัวอย่าง D – นักร้อง",
+    "file": "face_d.jpg",
+    "thumb": "face_d_thumb.jpg",
+    "credit": "Deep-Live-Cam demo media/ludwig.gif"
+  },
+  {
+    "id": "face_e",
+    "name": "ตัวอย่าง E – มีม",
+    "file": "face_e.jpg",
+    "thumb": "face_e_thumb.jpg",
+    "credit": "Deep-Live-Cam demo media/meme.gif"
+  },
+  {
+    "id": "face_f",
+    "name": "ตัวอย่าง F – สตูดิโอ",
+    "file": "face_f.jpg",
+    "thumb": "face_f_thumb.jpg",
+    "credit": "Deep-Live-Cam demo media/avgpcperformancedemo.gif"
+  }
+]
