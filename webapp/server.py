@@ -493,13 +493,13 @@ def create_app(engine: FaceSwapEngine, settings: Optional[WebSettings] = None) -
     app = FastAPI(title="Deep-Live-Cam Web", version="1.0", lifespan=lifespan, docs_url=None, redoc_url=None)
     app.state.ctx = ctx
 
-    # Optional password gate (env DLC_PASSWORD): required before exposing the
-    # app to the internet, e.g. through a Cloudflare Tunnel.
+    # Optional secret-link gate (env DLC_ACCESS_KEY): required before exposing
+    # the app to the internet, e.g. through a Cloudflare Tunnel.
     import auth  # noqa: E402  (same folder as engine.py)
-    _pw = auth.password_from_env()
-    if _pw:
-        app.add_middleware(auth.PasswordGate, password=_pw)
-    app.state.password_protected = bool(_pw)
+    _key = auth.resolve_key(engine.data_dir)
+    if _key:
+        app.add_middleware(auth.AccessKeyGate, key=_key)
+    app.state.access_key = _key
 
     if os.path.isdir(STATIC_DIR):
         app.mount("/static", RevalidatedStaticFiles(directory=STATIC_DIR), name="static")

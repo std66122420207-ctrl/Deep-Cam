@@ -23,3 +23,6 @@ ui-backup-*/
 *.pem
 *.key
 cloudflared/*.json
+
+# cloudflared portable binary
+tools/

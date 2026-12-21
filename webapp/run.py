@@ -263,11 +263,15 @@ def main(argv: list[str] | None = None) -> int:
     )
     app = srv.create_app(engine, settings)
     ctx = app.state.ctx
-    if getattr(app.state, "password_protected", False):
-        print("[web] Password gate ON (DLC_PASSWORD is set): browsers must log in first", flush=True)
+    access_key = getattr(app.state, "access_key", None)
+    if access_key:
+        print(f"[web] Secret link ON: open http://localhost:{args.port}/?key={access_key}", flush=True)
     else:
-        print("[web] Password gate OFF: set DLC_PASSWORD before exposing this server to the internet", flush=True)
+        print("[web] Secret link OFF: set DLC_ACCESS_KEY before exposing this server to the internet", flush=True)
     ctx.urls = urls
+    if access_key and phone_url:
+        # Phones on the LAN need the key too; only people already inside see this QR.
+        phone_url = phone_url.rstrip("/") + "/?key=" + access_key
     ctx.phone_url = phone_url
     ctx.qr_svg = make_qr_svg(phone_url)
 
