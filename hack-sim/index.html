@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เกมแฮกเกอร์ห้องมืด</title>
+<meta name="claude:search" content="A Thai-language hacking simulation game. The player types commands into a fake terminal to break into fictional targets (websites, cameras, a power grid, a car, trams, a pipeline, a bank) or defends a hospital and a 1980s lab, while a trace meter climbs. Each mission is based on a real cyber incident and ends with what happened and how to defend. Laid out like a crime newspaper front page with halftone pictures, black, red and grey paper; hacker simulator, terminal puzzle game.">
+<link href="https://fonts.googleapis.com/css2?family=Chonburi&family=IBM+Plex+Mono:wght@400;600&family=Itim&family=Pridi:wght@500;600&family=Sarabun:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#e8e8e4;--white:#fbfbf9;--ink:#171717;--dim:#55554f;--rule:#171717;--soft:#b9b9b2;--red:#c9101c;--note:#ffe574;--screen:#141414;--head:Pridi,"Leelawadee UI",serif;--body:Sarabun,"Leelawadee UI",sans-serif;--mono:"IBM Plex Mono",Consolas,Sarabun,monospace;--hand:Itim,"Leelawadee UI",cursive}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--head);font-weight:600;line-height:1.3;margin:0;text-wrap:balance}
+p{margin:0}
+[hidden]{display:none!important}
+button{font:700 16px/1.3 var(--body);color:var(--ink);background:none;border:0;min-height:44px;padding:8px 4px;cursor:pointer;touch-action:manipulation;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+button:hover{color:var(--red)}
+button.go{background:var(--red);color:#fff;text-decoration:none;padding:10px 22px}
+button.go:hover{background:#a00b15;color:#fff}
+:focus-visible{outline:3px solid #1b4fd1;outline-offset:2px}
+svg{display:block;width:100%;height:auto}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(16px,3vw)}
+.row{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}
+.pic{position:relative;overflow:hidden;filter:grayscale(1) contrast(1.2)}
+.pic::after{content:"";position:absolute;inset:0;background:radial-gradient(#000 24%,transparent 27%) 0 0/4px 4px;opacity:.2;mix-blend-mode:multiply}
+.pic *{animation:none!important}
+
+#menu h1{font:400 clamp(35px,8.6vw,104px)/1.25 Chonburi,var(--head);text-align:center;white-space:nowrap;padding-top:14px}
+#sub{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 24px;border-block:1px solid var(--rule);border-top-width:4px;padding:5px 0;font-size:15px}
+#lead{position:relative;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px;padding:22px 0 26px}
+#lead h2{font-size:clamp(30px,4.3vw,50px);line-height:1.25}
+#lead p{margin:10px 0 18px}
+#lead .by{color:var(--dim);font-size:15px;margin:0 0 4px}
+#filt{border-top:4px solid var(--rule);border-bottom:1px solid var(--rule)}
+#filt button{text-decoration:none;font-weight:400}
+#filt button[aria-pressed=true]{font-weight:700;box-shadow:inset 0 -4px var(--red)}
+#list{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:32px}
+#list article{position:relative;padding:18px 0 20px;border-bottom:1px solid var(--soft)}
+#list h3 button{font:inherit;text-align:start;text-decoration:none;padding:0;min-height:0}
+#list h3 button::after{content:"";position:absolute;inset:0}
+#list h3{font-size:23px}
+#list .by{color:var(--dim);font-size:15px;margin-top:6px}
+.w2{grid-column:span 2}.w3{grid-column:span 3}.w4{grid-column:span 4}.w6{grid-column:span 6}
+.w3 .pic{margin-bottom:12px}#list .w3 h3{font-size:28px}
+.w4,.w6{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px}#list .w4 h3,#list .w6 h3{font-size:30px}
+.w2 .pic{display:none}
+.stamp{position:absolute;right:6px;top:14px;z-index:1;font:600 21px/1 var(--head);color:var(--red);border:3px solid var(--red);padding:7px 10px 5px;transform:rotate(-8deg);background:var(--paper);pointer-events:none}
+.w2 .stamp{position:static;display:inline-block;margin-top:10px;font-size:17px;transform:rotate(-3deg)}
+#none{padding:28px 0}
+.note{color:var(--dim);font-size:15px;padding:18px 0 40px;max-width:78ch}
+
+#play header{border-bottom:4px solid var(--rule)}
+#play header .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(160px,260px) auto;gap:4px 20px;align-items:center;padding-block:8px;width:100%}
+#play h2{font-size:24px}
+#meter{font-size:15px;line-height:1.3}
+.bar{height:12px;border:1px solid var(--ink);margin-top:3px;background:var(--white)}
+.bar i{display:block;height:100%;background:var(--ink);transform-origin:left;transition:transform .4s}
+#meter.warn{color:var(--red);font-weight:700}#meter.warn i{background:var(--red)}
+.desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:28px;padding-block:20px;width:100%}
+.left{padding:4px}
+#print{background:var(--white);padding:12px 12px 8px;transform:rotate(-.7deg);box-shadow:0 1px 3px #0005}
+#scene{overflow:hidden}
+#scene [data-cmd]{cursor:pointer}
+#cap{font:17px/1.4 var(--hand);padding-top:7px}
+#goals{margin:22px 0 0;padding-left:28px;font:19px/1.5 var(--hand)}
+#goals li{padding-left:4px}
+#goals .ok{color:var(--dim);text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+#goals .now{font-size:22px}
+.term{color-scheme:dark;background:var(--screen);color:#ededea;display:flex;flex-direction:column}
+.term button{color:#ededea}.term button:hover{color:var(--note)}
+#task{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;background:var(--ink);padding:12px 16px 8px;border-bottom:1px solid #444}
+#task small{font-size:15px;color:#b5b5ae;display:block}
+#task strong{font:600 20px/1.35 var(--head)}
+#files{padding:2px 16px;border-bottom:1px solid #444;font-size:15px;color:#b5b5ae}
+#files button{font:15px var(--mono);color:var(--note)}
+#log{flex:1;overflow-y:auto;padding:12px 16px;font:15px/1.65 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
+#log .me{color:var(--note)}#log .bad{color:#ff8d84}#log .good{color:#fff;font-weight:600}
+#log .chat{font:18px/1.45 var(--hand);background:var(--note);color:#1d1a08;padding:9px 13px;margin:10px 26px 10px 0;width:fit-content;max-width:94%}
+#log .chat::before{content:"มิ้นท์: ";color:#8e0c14}
+#chips{padding:4px 16px 0;border-top:1px solid #444}
+#chips button{font-weight:400;font-size:15px;text-decoration:none;padding:6px 2px}
+#chips code{font:600 15px var(--mono);margin-right:6px;text-decoration:underline;text-underline-offset:4px}
+#use{padding:4px 16px;font-size:15px;color:#b5b5ae}
+#f{display:flex;padding:0 16px 16px}
+#cmd{flex:1;font:16px var(--mono);color:var(--ink);background:var(--white);border:0;border-radius:0;padding:8px 12px;min-height:46px}
+.term button.go,.term button.go:hover{color:#fff}
+@media(min-width:900px){#play{height:100dvh;min-height:640px;display:flex;flex-direction:column}.desk{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}.desk>div{min-height:0}.left{overflow-y:auto;overflow-x:hidden}}
+
+#end .top{border-bottom:4px solid var(--rule)}
+#end.lost .top{background:var(--red);color:#fff}
+#end.lost .top button:not(.go){color:#fff}#end.lost .go{background:var(--ink)}
+#end .top .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 32px;padding-block:18px}
+#end .top h2{font-size:clamp(28px,4vw,40px)}
+#end .cols{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);padding-block:26px}
+#rt{font-size:clamp(27px,3.8vw,42px);margin-bottom:14px}
+#rl{columns:2 260px;column-gap:28px;margin:16px 0 0;padding:0;list-style:none}
+#rl li{margin-bottom:12px;break-inside:avoid}
+#rd{margin:8px 0 0;padding-left:20px}#rd li{padding-block:4px}
+#end aside{border-left:1px solid var(--rule);padding-left:clamp(16px,2.4vw,30px)}
+.big{font:400 clamp(38px,6vw,62px)/1.25 Chonburi,var(--head);color:var(--red)}
+.bl{animation:bl 1.1s steps(2) infinite}@keyframes bl{50%{opacity:.25}}
+.sw{animation:sw 7s ease-in-out infinite alternate}@keyframes sw{to{transform:translateX(70px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:899px){.desk{grid-template-columns:minmax(0,1fr);gap:14px;padding-block:14px}#goals{display:none}#scene svg{max-height:20vh}#print{padding:8px 8px 4px}.term{height:max(480px,60dvh)}}
+@media(max-width:720px){#lead,#end .cols{grid-template-columns:minmax(0,1fr);gap:16px}#list article{grid-column:1/-1}.w4,.w6{display:block}.w4 .pic,.w6 .pic{margin-bottom:12px}#end aside{border-left:0;border-top:1px solid var(--rule);padding:18px 0 0}}
+@media(max-width:620px){#play header .wrap{grid-template-columns:auto minmax(0,1fr) auto;gap:0 14px}#play h2{font-size:20px}#meter{grid-column:1/-1;grid-row:2}#cap{display:none}#chips{flex-wrap:nowrap;overflow-x:auto}#chips button{flex:none}}
+</style>
+</head>
+<body>
+
+<main id="menu" class="wrap">
+  <h1>เกมแฮกเกอร์ห้องมืด</h1>
+  <div id="sub"><span id="today"></span><span id="prog"></span></div>
+  <section id="lead"></section>
+  <div id="filt" class="row" role="group" aria-label="กรองคดี">
+    <button data-f="all">ทุกคดี</button><button data-f="atk">เป็นคนเจาะ</button><button data-f="def">เป็นคนกัน</button><button data-f="todo">ยังไม่ผ่าน</button>
+  </div>
+  <section id="list"></section>
+  <p id="none" hidden>ไม่เหลือแล้ว เล่นครบหมด ถ้าคันมืออยากเล่นซ้ำ กดที่ "ทุกคดี"</p>
+  <p class="note">ทั้งหมดนี้เป็นเกม บริษัท คน และที่อยู่เว็บในภารกิจแต่งขึ้น คำสั่งใช้นอกเกมไม่ได้ และเกมไม่ต่อไปหาเครื่องของใคร ส่วนที่เกิดขึ้นจริงอยู่ในหน้าท้ายของแต่ละคดี</p>
+</main>
+
+<main id="play" hidden>
+  <header><div class="wrap">
+    <button id="quit">กลับ</button>
+    <h2 id="mt"></h2>
+    <div id="meter"><span id="ml"></span><div class="bar"><i id="mb"></i></div></div>
+    <button id="snd" aria-pressed="false">เปิดเสียง</button>
+  </div></header>
+  <div class="wrap desk">
+    <div class="left"><div id="print"><div id="scene"></div><p id="cap"></p></div><ol id="goals"></ol></div>
+    <div class="term">
+      <div id="task"><div><small id="ts"></small><strong id="tg"></strong></div><button id="hb">ถามมิ้นท์ (+5%)</button></div>
+      <div id="files" class="row"></div>
+      <div id="log" role="log" aria-live="polite" tabindex="0" aria-label="หน้าจอเทอร์มินัล"></div>
+      <div id="chips" class="row"></div>
+      <label id="use" for="cmd"></label>
+      <form id="f"><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><button class="go">ส่ง</button></form>
+    </div>
+  </div>
+</main>
+
+<main id="end" hidden>
+  <section class="top"><div class="wrap">
+    <div><h2 id="et"></h2><p id="es"></p></div>
+    <div class="row"><button class="go" id="next"></button><button id="again">เล่นอีกรอบ</button><button id="home">กลับหน้าแรก</button></div>
+  </div></section>
+  <div class="wrap">
+    <div class="cols">
+      <section><h3 id="rt"></h3><div id="endArt" class="pic"></div><ol id="rl"></ol></section>
+      <aside><div class="big" id="rn"></div><p id="rc"></p><h3 style="margin-top:26px">แล้วจะกันยังไง</h3><ul id="rd"></ul></aside>
+    </div>
+    <p class="note">อย่าเอาไปลองกับระบบคนอื่น เข้าระบบที่เขากันไว้โดยไม่ได้รับอนุญาตผิด พ.ร.บ.คอมพิวเตอร์ฯ มาตรา 5 ทำระบบเขาล่มผิดมาตรา 10 ถ้าชอบทางนี้จริง ลองหาสนามแข่ง CTF เล่น</p>
+  </div>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const R=(x,y,w,h,f,a='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${a}/>`;
+const T=(x,y,t,s=16,f='#fbf3f8',a='')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" font-family="Chakra Petch,IBM Plex Sans Thai,sans-serif" ${a}>${t}</text>`;
+const C=(x,y,r,f,a='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${a}/>`;
+const V=(b,l)=>`<svg viewBox="0 0 640 360" role="img" aria-label="${l}">${b}</svg>`;
+const N=n=>[...Array(n).keys()];
+const MID='text-anchor="middle"';
+
+/* ---------- ฉาก ---------- */
+const city=(on,w=640,base=300)=>{ // on = ไฟของแต่ละเขต
+  let s='';const z=w/3;
+  N(Math.floor(w/40)).forEach(i=>{const h=70+(i*67)%130,x=i*40,d=Math.min(2,Math.floor(x/z)),lit=on[d];
+    s+=R(x,base-h,37,h,lit?'#1d4442':'#0d2023')+R(x+29,base-h,8,h,'#0a1a1c','opacity=".45"');
+    N(Math.floor(h/18)-1).forEach(r=>N(2).forEach(c=>{if((i*5+r*3+c*7)%4)s+=R(x+6+c*11,base-h+10+r*18,6,9,lit?'#f2c879':'#16302f')}))});
+  return s};
+const scenes={
+ web:s=>V(R(0,0,640,360,'#0a1a1c')+R(60,34,520,292,'#f3ebda','rx="8"')+R(60,34,520,34,'#c9bfa8','rx="8"')+C(80,51,6,'#ff6240')+C(98,51,6,'#f2c879')+R(120,42,360,18,'#f3ebda','rx="4"')+T(130,56,s>=2?'baanmali.sim/promo-2009':'baanmali.sim',13,'#12302f')+
+  (s<2?T(84,104,'บ้านมะลิ',26,'#a83a22')+N(3).map(i=>R(84+i*160,124,144,120,['#e79a7f','#8cbfae','#e7c27f'][i],'rx="4"')+`<path d="M${128+i*160} 226c-20-38-8-66 28-72 36 6 48 34 28 72z" fill="#12302f" opacity=".35"/>`+R(84+i*160,254,96,10,'#8b8370')).join('')+R(84,284,130,26,'#a83a22','rx="4"')
+  :s<4?T(84,110,'เช็กรหัสโปรโมชัน 2009',24,'#3a4fa0')+R(84,132,330,38,'#fff','stroke="#8b8370"')+R(424,132,90,38,'#3a4fa0')+T(96,157,s>2?"' or 1=1":'กรอกรหัส',16,'#12302f')+(s>2?N(3).map(i=>R(84,190+i*36,430,28,'#d9cfb8')+T(96,210+i*36,['products','newsletter_tmp','customers'][i],16,'#12302f')).join(''):T(84,206,'ฐานข้อมูลแจ้งข้อผิดพลาดใกล้เครื่องหมาย \'',15,'#a83a22'))
+  :R(60,68,520,258,'#5c1e12')+N(8).map(i=>R(84,84+i*28,472,20,'#ff6240',`opacity="${1-i*.09}"`)+T(92,99+i*28,`ลูกค้า ${1041+i}   ชื่อ ●●●●●   บัญชี ●●●● ${3127+i*611}`,13,'#1d0a04')).join('')),'หน้าเว็บร้านค้าเป้าหมาย'),
+ cam:s=>{const cam=(i)=>{const x=20+(i%4)*152,y=18+Math.floor(i/4)*82,own=s>=3||(s==2&&i==6);return R(x,y,144,74,own?'#5c1e12':'#1b3d3b','rx="3"')+
+   [`<path d="M${x} ${y+74}l50-34h44l50 34z" fill="#2f5b57"/>`,R(x+20,y+30,40,44,'#2f5b57')+R(x+80,y+18,40,56,'#28504d'),`<path d="M${x} ${y+58}h144v16H${x}z" fill="#2f5b57"/>`+C(x+70,y+44,12,'#7cc7bd'),R(x+10,y+44,124,8,'#2f5b57')+R(x+52,y+20,30,54,'#28504d')][i%4]+T(x+6,y+15,'cam-0'+(i+1),13)+(own?C(x+130,y+12,5,'#ff6240','class="bl"'):'')};
+   return V(R(0,0,640,360,'#0a1a1c')+N(8).map(cam).join('')+R(20,192,600,150,s>=4?'#5c1e12':'#13302f','rx="4"')+(s>=4?T(320,258,'เว็บใหญ่ล่มพร้อมกันทั้งภูมิภาค',28,'#f3ebda',MID)+T(320,296,'หาไม่พบเซิร์ฟเวอร์ DNS',18,'#f2c879',MID):T(40,226,'กองทัพอุปกรณ์',18,'#a9bfb8')+T(40,290,[0,0,1,'48,216'][s],58,'#f2c879')+T(40,324,'เครื่องที่ควบคุมได้',16,'#a9bfb8')+N(s>=3?120:s==2?1:0).map(i=>C(330+(i%15)*19,212+Math.floor(i/15)*16,4,'#ff6240')).join('')),'ผนังภาพจากกล้องวงจรปิด')},
+ grid:(s,g)=>{const br=s>=5?['b1','b2','b3']:s==4?g:[],on=[1,2,3].map(i=>!br.includes('b'+i));
+   return V(R(0,0,640,360,'#143437')+C(540,60,26,'#f3ebda')+`<path d="M0 190q160-70 330-20t310-40v230H0z" fill="#0f282b"/>`+city(on,640,262)+R(0,262,640,98,'#071416')+
+   N(3).map(i=>{const x=30+i*204,o=on[i];return `<g data-cmd="open b${i+1}">`+R(x,274,172,70,o?'#1d4442':'#5c1e12','rx="4"')+T(x+14,300,'เบรกเกอร์ b'+(i+1),16)+T(x+14,326,o?'จ่ายไฟ':'ตัดแล้ว',16,o?'#7cc7bd':'#ff9077')+R(x+134,o?284:308,22,26,o?'#7cc7bd':'#ff6240','rx="2"')+'</g>'}).join(''),'เมืองยามค่ำคืนกับแผงเบรกเกอร์ไฟฟ้า')},
+ fish:s=>{const f=(x,y,c,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})"><g class="sw"><path d="M0 0q22-20 48 0q-26 20-48 0z" fill="${c}"/><path d="M4 0l-18-12v24z" fill="${c}"/><circle cx="37" cy="-3" r="2.5" fill="#071416"/></g></g>`;
+   return V(R(0,0,640,360,'#3b1712')+R(0,310,640,50,'#220c09')+N(9).map(i=>R(i*76,0,4,310,'#4d2018')).join('')+R(60,50,400,250,'#0a1a1c','rx="6"')+`<defs><linearGradient id="wa" x2="0" y2="1"><stop stop-color="#5fb8b0"/><stop offset="1" stop-color="#1a5f66"/></linearGradient></defs>`+R(70,74,380,216,'url(#wa)')+`<path d="M70 290v-22q80-22 180-6t200-6v34z" fill="#e0b876"/><path d="M110 276q-20-50 4-90q-4 50 14 90zM400 272q24-60-2-110q0 60-16 110z" fill="#1c6b57"/>`+f(130,130,'#ff6240',1.3)+f(250,180,'#f2c879')+f(200,226,'#f3ebda',.8)+f(320,120,'#ff6240',.9)+
+   R(486,70,126,96,s>=2?'#5c1e12':'#13302f','rx="6"')+T(500,96,'aquarium',16)+T(500,142,'25.4°',36,'#f2c879')+(s>=2?C(598,86,6,'#ff6240','class="bl"'):'')+`<path d="M486 120h-60v90" fill="none" stroke="#f3ebda" stroke-width="4"/>`+R(486,196,126,104,s>=3?'#5c1e12':'#13302f','rx="6"')+T(500,222,'ห้องวีไอพี',16)+N(3).map(i=>R(500,236+i*18,s>=4?98:s>=3?60:98,10,s>=3?'#ff6240':'#2b504e')).join('')+(s>=2?`<path d="M549 166v30" stroke="#ff6240" stroke-width="5" stroke-dasharray="6 5" class="bl"/>`:''),'ตู้ปลากลางล็อบบี้คาสิโน')},
+ bank:s=>V(R(0,0,640,360,'#13302f')+R(0,288,640,72,'#071416')+R(36,50,340,220,'#0a1a1c','rx="8"')+R(48,62,316,196,'#1d4442')+T(64,92,'ระบบโอนเงินระหว่างประเทศ',18)+
+   [['20,000,000','Lanta '+(s>=3?'Foundation':'Fundation')],['30,000,000','Kaveh Trading'],['31,000,000','Osmo Holdings']].map((r,i)=>R(64,108+i*46,284,38,s>=4?'#5c1e12':'#0f282b')+T(74,133+i*46,r[1],15,i==0&&s==2?'#ff9077':'#f3ebda')+T(338,133+i*46,'$'+r[0],15,'#f2c879','text-anchor="end"')).join('')+R(180,270,50,20,'#0a1a1c')+
+   R(430,150,170,90,'#c9bfa8','rx="8"')+R(430,196,170,44,'#8b8370','rx="8"')+R(452,s>=2?140:70,126,s>=2?20:90,'#f3ebda')+(s>=2?'':N(5).map(i=>R(462,82+i*13,i%2?80:104,5,'#8b8370')).join(''))+C(582,216,6,s>=2?'#ff6240':'#7cc7bd',s>=2?'class="bl"':'')+T(515,268,s>=2?'เครื่องพิมพ์ค้าง':'เครื่องพิมพ์บันทึก',16,'#f3ebda',MID)+C(515,38,24,'#f3ebda')+`<path d="M515 38v-15M515 38l${s>=1?-11:11} 6" stroke="#071416" stroke-width="3"/>`,'ห้องโอนเงินของธนาคาร'),
+ ward:s=>V(R(0,0,640,360,'#cfe0d8')+R(0,280,640,80,'#8fb0a6')+N(3).map(i=>{const bad=s<5&&i<2,ok=!bad,x=24+i*204;return R(x,30,184,130,'#12302f','rx="6"')+R(x+8,38,168,114,bad?'#a83020':'#0a1a1c')+(ok?`<path d="M${x+8} 100h50l10-34 16 64 12-30h80" fill="none" stroke="#7cc7bd" stroke-width="4"/>`+T(x+18,60,'ward-'+(i+1),16):R(x+76,84,32,26,'#f3ebda','rx="3"')+`<path d="M${x+82} 84v-8a10 10 0 0 1 20 0v8" fill="none" stroke="#f3ebda" stroke-width="5"/>`+T(x+92,136,'ไฟล์ถูกล็อก',16,'#f3ebda',MID)+T(x+18,60,'ward-'+(i+1),16))+R(x+84,160,14,40,'#12302f')+R(x+10,226,164,50,'#f3ebda','rx="8"')+R(x+10,212,50,30,'#fff','rx="8"')+R(x+66,220,108,44,'#7cb3a6','rx="8"')+R(x+16,276,8,34,'#12302f')+R(x+160,276,8,34,'#12302f')}).join(''),'หอผู้ป่วยกับจอคอมพิวเตอร์'),
+ nuke:s=>V(R(0,0,640,360,'#20393b')+R(0,290,640,70,'#0a1a1c')+N(10).map(i=>{const x=24+i*42,b=s>=5&&i%3!=1;return `<g ${b?`transform="rotate(${i%2?9:-8} ${x+14} 290)"`:''}>`+R(x,90,28,200,b?'#a83020':'#9db8b2','rx="12"')+R(x+18,90,10,200,'#12302f','rx="5" opacity=".35"')+R(x+10,64,8,30,'#9db8b2')+'</g>'}).join('')+R(16,56,430,10,'#7cc7bd')+R(462,60,160,150,'#0a1a1c','rx="6"')+T(476,88,'จอห้องควบคุม',16)+T(476,136,'1,064 Hz',30,'#7cc7bd')+T(476,166,'ปกติ',16,'#7cc7bd')+(s>=4?T(476,194,'(ภาพบันทึก)',15,'#ff9077'):'')+R(462,224,160,56,s>=5?'#5c1e12':'#13302f','rx="6"')+T(476,258,'จริง '+(s>=5?'1,410':'1,064')+' Hz',18,'#f2c879'),'แถวเครื่องหมุนเหวี่ยงกับจอห้องควบคุม'),
+ car:(s,g)=>V(R(0,0,640,360,'#2f6663')+C(540,64,30,'#f2c879')+`<path d="M0 190q160-90 320-30t320-30v230H0z" fill="#1b4745"/>`+R(0,230,640,130,'#12302f')+N(7).map(i=>R(i*100+10,318,54,6,'#f3ebda')).join('')+`<path d="M110 262q0-44 50-50l62-48q8-6 20-6h130q14 0 22 9l42 45 62 10q26 6 26 40z" fill="#c9bfa8"/><path d="M196 212l42-36h62v36zM312 176h56l32 36h-88z" fill="${s>=4?'#5c1e12':'#0a1a1c'}"/><path d="M110 246h414v16H110z" fill="#8b8370"/>`+C(190,266,34,'#071416')+C(190,266,15,'#c9bfa8')+C(440,266,34,'#071416')+C(440,266,15,'#c9bfa8')+(g.includes('wiper')||s>=4?`<path d="M388 210l-34-32M210 208l34-28" stroke="#ff6240" stroke-width="5"/>`:'')+[['radio','วิทยุ'],['wiper','ที่ปัดน้ำฝน'],['engine','เครื่องยนต์']].map(([k,t],i)=>{const x=g.includes(k)||s>=4;return `<g data-cmd="set ${k}">`+R(20+i*150,20,140,48,x?'#5c1e12':s>=3?'#0a1a1c':'#1b4745','rx="4"')+T(32+i*150,50,t,16,x?'#ff9077':'#f3ebda')+'</g>'}).join(''),'รถทดสอบบนทางหลวง'),
+ social:(s,g)=>V(R(0,0,640,360,'#13302f')+[['president','ผู้นำประเทศ'],['rocketman','เจ้าของบริษัทจรวด'],['popstar','ราชินีเพลงป๊อป'],['bakery','ร้านขนมปังปากซอย']].map(([k,t],i)=>{const x=g.includes(k)||(s>=3&&i<3),y=20+i*82;return R(24,y,390,72,x?'#5c1e12':'#0a1a1c','rx="6"')+C(62,y+36,22,['#7cc7bd','#f2c879','#e79a7f','#c9bfa8'][i])+C(62,y+30,8,'#12302f')+`<path d="M48 ${y+52}q14-20 28 0z" fill="#12302f"/>`+T(98,y+30,t,17)+T(98,y+56,s>=4&&i<3?'ส่งเหรียญมา ฉันคืนให้สองเท่า':x?'อยู่ในมือคุณ':['88 ล้าน','37 ล้าน','90 ล้าน','212'][i]+' ผู้ติดตาม',15,x?'#ff9077':'#a9bfb8')}).join('')+R(450,34,150,290,'#071416','rx="20"')+R(460,54,130,240,s>=1?'#1d4442':'#2f6663','rx="4"')+T(525,96,s>=1?'รหัสเข้าระบบ':'กำลังโทร',16,'#f3ebda',MID)+T(525,160,s>=2?'280519':s>=1?'● ● ●':'ฝ่ายไอที',28,'#f2c879',MID)+C(525,240,24,s>=1?'#7cc7bd':'#ff6240',s?'':'class="bl"'),'บัญชีโซเชียลและโทรศัพท์'),
+ supply:s=>V(R(0,0,640,360,'#0a1a1c')+N(12).map(i=>{const a=i*Math.PI/6,x=320+Math.cos(a)*250,y=180+Math.sin(a)*138,h=s>=3&&(s<4||i==9);return `<path d="M320 180L${x} ${y}" stroke="${s>=3?'#ff6240':'#2b504e'}" stroke-width="3"/>`+R(x-28,y-22,56,44,i==9&&s>=4?'#ff6240':s>=3?'#5c1e12':'#1d4442','rx="4"')+N(3).map(k=>R(x-18+k*14,y-10,8,18,s>=3?'#f2c879':'#7cc7bd')).join('')}).join('')+R(236,116,168,128,s>=2?'#5c1e12':'#13302f','rx="8"')+T(320,152,'SkyWatch',22,'#f3ebda',MID)+T(320,184,s>=2?'อัปเดต 7.2':'อัปเดต 7.1',18,'#f2c879',MID)+T(320,216,'ลายเซ็นถูกต้อง',15,'#7cc7bd',MID)+T(356,36,'กระทรวง',16),'ผู้ผลิตซอฟต์แวร์ที่เชื่อมกับลูกค้าทุกราย'),
+ pipe:s=>V(R(0,0,640,360,'#c98a5a')+C(520,80,40,'#f3ebda')+`<path d="M0 220q140-60 300-20t340-30v190H0z" fill="#8a4f34"/>`+R(0,300,640,60,'#4d2a1e')+[60,170].map(x=>R(x,130,90,130,'#f3ebda','rx="6"')+R(x+64,130,26,130,'#c9bfa8','rx="6"')+`<ellipse cx="${x+45}" cy="130" rx="45" ry="12" fill="#fff"/>`).join('')+R(0,262,640,24,s>=4?'#6d6a62':'#7cb3a6')+R(0,262,640,6,'#f3ebda','opacity=".5"')+N(6).map(i=>R(i*120+20,256,14,36,'#4d2a1e')).join('')+(s>=4?'':N(5).map(i=>`<path d="M${70+i*124} 268l14 6-14 6z" fill="#12302f"/>`).join(''))+R(320,110,280,118,'#12302f','rx="8"')+R(330,120,260,98,s>=4?'#a83020':'#0a1a1c')+T(346,150,s>=4?'ระบบออกบิลถูกล็อก':'ระบบออกบิล',18)+T(346,192,s>=4?'ท่อส่งหยุด':'ส่งน้ำมันปกติ',26,'#f2c879'),'ท่อส่งน้ำมันกับจอระบบออกบิล'),
+ shop:s=>V(R(0,0,640,360,'#e9dcc4')+R(0,270,640,90,'#a83a22')+N(4).map(i=>R(20+i*110,50,96,190,'#c9bfa8')+N(4).map(k=>R(26+i*110,60+k*44,84,34,['#8cbfae','#e79a7f','#e7c27f','#7f9fae'][(i+k)%4])).join('')).join('')+R(478,24,140,60,s>=1?'#5c1e12':'#12302f','rx="6"')+T(548,60,'แอร์ '+(s>=1?'(ยึดแล้ว)':'24°'),17,'#f3ebda',MID)+N(3).map(i=>{const x=60+i*190,h=s>=2;return R(x,196,110,74,'#12302f','rx="6"')+R(x+8,204,94,50,h?'#5c1e12':'#1d4442')+T(x+55,235,s>=3?'●●●● '+(4102+i*733):h?'ถูกฝัง':'฿ '+(249+i*180),15,h?'#ff9077':'#f2c879',MID)+R(x-10,270,150,16,'#f3ebda')+R(x+112,240,24,30,'#0a1a1c','rx="3"')}).join('')+(s>=4?T(320,328,'บัตร 40 ล้านใบถูกส่งออก',24,'#f3ebda',MID):''),'เคาน์เตอร์จ่ายเงินในห้างช่วงเทศกาล'),
+ tram:s=>V(R(0,0,640,360,'#8fb0a6')+city([1,0,1],640,200)+R(0,200,640,160,'#5a6b66')+`<path d="M0 300H640M0 324H640" stroke="#12302f" stroke-width="5"/><path d="M250 300Q400 296 640 222M250 324Q420 318 640 246" fill="none" stroke="${s>=4?'#ff6240':'#12302f'}" stroke-width="5"/>`+`<g ${s>=4?'transform="rotate(-9 360 300)"':''}>`+R(150,190,250,112,'#a83020','rx="12"')+R(150,262,250,12,'#f3ebda')+N(5).map(i=>R(164+i*46,206,38,40,'#0a1a1c','rx="3"')).join('')+C(200,304,12,'#071416')+C(350,304,12,'#071416')+T(275,294,'รถเปล่า เข้าอู่',15,'#f3ebda',MID)+`<path d="M275 190l-24-34h48z" fill="none" stroke="#071416" stroke-width="4"/>`+'</g>'+R(0,152,640,3,'#071416')+R(500,254,96,92,'#071416','rx="10"')+T(548,284,s>=2?'1101':'----',22,'#f2c879',MID)+N(6).map(i=>C(524+(i%3)*24,304+Math.floor(i/3)*20,7,i==1&&s>=3?'#ff6240':'#2b504e')).join(''),'รถรางที่ทางแยกกับรีโมตดัดแปลง'),
+ egg:s=>V(R(0,0,640,360,'#3a4a34')+R(0,280,640,80,'#1c2519')+R(40,70,200,170,'#d9cfb8','rx="10"')+R(58,88,164,112,'#0d1a10','rx="8"')+T(70,118,s>=2?'hunter':'ยอดบัญชี',18,'#f2c879')+T(70,152,s>=2?'กำลังออนไลน์':'ขาดไป $'+(s>=1?'0.75':'?'),18,s>=2?'#ff9077':'#7cc7bd')+R(60,240,160,14,'#b5aa90')+N(3).map(i=>R(274+i*112,150,98,60,'#d9cfb8','rx="6"')+(s>=3?R(284+i*112,210,78,70+i*8,'#fff')+N(5).map(k=>R(290+i*112,220+k*12,k%2?40:62,4,'#8b8370')).join(''):'')+R(284+i*112,142,78,14,'#8b8370')).join('')+(s>=4?R(270,30,340,86,'#a83020','rx="4"')+T(440,66,'แฟ้มลับ (ปลอม)',22,'#f3ebda',MID)+T(440,98,s>=5?'พบต้นสาย: ฮันโนเวอร์':'กำลังแกะสาย',18,'#f2c879',MID):T(440,80,'ห้องคอมพิวเตอร์ 1986',20,'#f3ebda',MID)),'ห้องคอมพิวเตอร์ยุคแปดศูนย์กับเครื่องพิมพ์'),
+ phone:(s,g)=>V(R(0,0,640,360,'#8a4f34')+R(0,290,640,70,'#4d2a1e')+R(60,40,150,250,'#c9bfa8','rx="8"')+R(74,56,122,60,'#12302f','rx="4"')+T(135,94,s>=4?'กริ๊ง!':s>=2?'2,600 Hz':'10¢',22,'#f2c879',MID)+N(12).map(i=>C(98+(i%3)*37,142+Math.floor(i/3)*32,12,'#12302f')).join('')+`<path d="M46 90q-26 90 0 170" fill="none" stroke="#071416" stroke-width="18" stroke-linecap="round"/>`+`<g transform="translate(250 220)"><path d="M0 30q0-30 40-30h70v26H70q-6 30-36 30T0 30z" fill="${s>=2?'#ff6240':'#7cc7bd'}"/><circle cx="34" cy="30" r="10" fill="#4d2a1e"/></g>`+T(250,306,'นกหวีดแถมในกล่องซีเรียล',15)+C(510,140,84,'#7cc7bd')+`<path d="M426 140h168M510 56v168M510 56q-70 84 0 168M510 56q70 84 0 168" fill="none" stroke="#12302f" stroke-width="3"/>`+[['tokyo',566,110],['london',496,96],['moscow',526,86]].map(([k,x,y])=>C(x,y,8,g.includes(k)||s>=3?'#ff6240':'#f3ebda')).join('')+T(510,254,'สายทางไกล',16,'#f3ebda',MID),'ตู้โทรศัพท์ปี 1971 กับนกหวีดของเล่น'),
+ worm:s=>V(R(0,0,640,360,'#13302f')+N(18).map(i=>{const x=34+(i%6)*98,y=28+Math.floor(i/6)*92,b=s>=3&&(s>=4||i%5!=2);return R(x,y,78,56,'#c9bfa8','rx="5"')+R(x+7,y+7,64,38,b?'#a83020':'#0a1a1c')+T(x+39,y+31,b?'ค้าง':'ปกติ',14,b?'#f3ebda':'#7cc7bd',MID)+R(x+20,y+56,38,8,'#8b8370')}).join('')+R(0,306,640,54,'#071416')+T(24,340,s>=3?'เครื่องค้างราว 6,000 เครื่อง':'เครือข่ายมหาวิทยาลัย คืนวันที่ 2 พฤศจิกายน 1988',18,'#f2c879'),'คอมพิวเตอร์ในเครือข่ายมหาวิทยาลัย'),
+ samy:s=>V(R(0,0,640,360,'#7f9fae')+R(50,24,540,316,'#f3ebda')+R(50,24,540,44,'#12302f')+T(68,53,'เพื่อนบ้าน.sim',20)+R(70,86,130,130,'#e7c27f')+C(135,136,28,'#12302f')+`<path d="M88 216q47-64 94 0z" fill="#12302f"/>`+T(222,112,'โปรไฟล์ของคุณ',22,'#12302f')+T(222,144,'เพื่อน',16,'#5a6b66')+T(222,196,['73','73','73','221','1,005,831'][s],46,'#a83a22')+R(70,234,500,88,'#d9cfb8')+T(84,264,'ฮีโร่ของฉัน',16,'#5a6b66')+T(84,298,s>=2?'คุณ (และทุกคนที่เผลอกดเข้ามาดู)':'ยังไม่ได้ใส่',20,'#12302f'),'หน้าโปรไฟล์เว็บโซเชียลยุค 2005'),
+ atm:s=>V(R(0,0,640,360,'#0c2629')+R(0,300,640,60,'#071416')+N(4).map(i=>R(400+i*58,60,50,240,'#1d4442')+R(400+i*58,60,50,6,'#2b504e')).join('')+T(516,46,'ร้านปิดแล้ว',16,'#a9bfb8',MID)+R(110,20,240,280,'#d9cfb8','rx="8"')+R(110,20,240,40,'#a83a22','rx="8"')+T(230,47,'ATM เงินสด',18,'#f3ebda',MID)+R(134,74,140,96,'#0a1a1c')+T(204,116,s>=4?'ว่างเปล่า':s>=2?'ออฟไลน์':s>=1?'ใส่บัตร':'พร้อมใช้',18,s>=2?'#ff9077':'#7cc7bd',MID)+T(204,146,s>=3?'จ่าย 40 ใบ':'',16,'#f2c879',MID)+R(288,84,40,10,'#12302f')+N(9).map(i=>R(150+(i%3)*30,186+Math.floor(i/3)*20,22,14,'#8b8370')).join('')+R(134,254,192,16,'#12302f')+(s>=3?N(s>=4?9:5).map(i=>`<g transform="rotate(${(i*37)%40-20} ${150+i*24} ${282+(i%3)*14})">`+R(140+i*24,270+(i%3)*16,46,22,'#8cbfae')+C(163+i*24,281+(i%3)*16,6,'#12302f')+'</g>').join(''):''),'ตู้เอทีเอ็มหน้าร้านที่ปิดแล้ว'),
+ vault:(s,g)=>V(R(0,0,640,360,'#20393b')+C(200,180,140,'#8b8370')+C(200,180,118,'#c9bfa8')+N(9).map(i=>{const a=i*Math.PI*2/9-Math.PI/2,k=i<4?'k'+(i+1):i<8?'k'+(i+1):'dao',x=200+Math.cos(a)*84,y=180+Math.sin(a)*84,o=g.includes(k)||(s>=3&&(i<4||i==8));return C(x,y,22,o?'#a83020':'#12302f')+T(x,y+6,k,15,'#f3ebda',MID)}).join('')+T(200,176,(s>=3?5:g.length)+'/9',30,'#12302f',MID)+T(200,204,'ลายเซ็น',15,'#12302f',MID)+R(400,60,200,240,'#0a1a1c')+N(s>=4?0:8).map(i=>R(420,268-i*26,160,20,'#f2c879')+R(420,284-i*26,160,4,'#c98a5a')).join('')+T(500,s>=4?186:54,s>=4?'ว่างเปล่า':'ห้องเก็บเหรียญ',18,s>=4?'#ff9077':'#f3ebda',MID),'ห้องนิรภัยที่ต้องใช้ลายเซ็นห้าในเก้า'),
+ lag:s=>V(R(0,0,640,360,'#e9dcc4')+R(0,290,640,70,'#8a4f34')+R(60,30,400,230,'#12302f','rx="8"')+R(74,44,372,202,'#0a1a1c')+T(92,76,'เวลาล็อกอิน',18)+[['เมื่อวาน',100],['วันนี้',500]].map(([t,v],i)=>T(92,120+i*50,t,16,'#a9bfb8')+R(170,104+i*50,v*.42,22,i?'#ff6240':'#7cc7bd')+T(180+v*.42,121+i*50,v+' ms',15)).join('')+(s>=2?T(92,222,s>=4?'ไฟล์แจกไม่ตรงกับต้นฉบับ':s>=3?'ผู้ต้องสงสัย: lzma':'lzma กินเวลา 74%',18,'#f2c879'):'')+R(230,260,60,30,'#12302f')+R(490,210,80,80,'#a83a22','rx="6"')+`<path d="M570 226q34 0 34 24t-34 24" fill="none" stroke="#a83a22" stroke-width="10"/><path d="M512 196q-10-16 0-30M540 196q-10-16 0-30" fill="none" stroke="#8b8370" stroke-width="4"/>`+(s>=5?R(480,50,140,60,'#a83020')+T(550,87,'เตือนแล้ว',20,'#f3ebda',MID):''),'โต๊ะทำงานของวิศวกรที่สงสัยว่าทำไมช้า')
+};
+
+/* ---------- ภารกิจ ----------
+   step: g เป้าหมาย, h คำใบ้, ok คำสั่งที่ถูก, out ผลลัพธ์, no กับดัก [regex, ข้อความ, โทษ] */
+const M=[
+{y:2015,t:'ประตูหลังร้านบ้านมะลิ',d:'เจาะเว็บร้านค้าผ่านหน้าเก่าที่ถูกลืม',sc:'web',
+ cmds:['scan','probe','inject','dump'],
+ intro:'มาแล้วเหรอ งานนี้เบา ๆ ร้านออนไลน์ชื่อบ้านมะลิ baanmali.sim หน้าร้านเขาดูแลดีอยู่ แต่เว็บอายุสิบกว่าปี มันต้องมีสักหน้าที่ลืมปิด ลอง scan baanmali.sim ดูก่อน',
+ files:{'notes.txt':'ร้านนี้ซื้อกิจการร้านอื่นมาเมื่อปี 2009\nระบบเก่าถูกยกมาทั้งชุด ไม่มีใครรับผิดชอบดูแล'},
+ steps:[
+ {g:'สำรวจหน้าเว็บของเป้าหมาย',h:'พิมพ์ scan baanmali.sim',ok:/^scan (www\.)?baanmali\.sim$/,out:['กำลังไล่หน้าเว็บ...','/shop          แก้ไขล่าสุด 3 วันก่อน','/account       แก้ไขล่าสุด 2 สัปดาห์ก่อน','/promo-2009    แก้ไขล่าสุด 17 ปีก่อน','+พบ 3 หน้า'],chat:'เลือกหน้าที่น่าจะไม่มีคนดูแล แล้ว probe มัน'},
+ {g:'หาหน้าที่มีช่องโหว่',h:'หน้าที่เก่าที่สุดคือ probe /promo-2009',ok:/^probe \/?promo-2009$/,no:[[/^probe \/?(shop|account)/,'หน้านี้อัปเดตแล้ว ระบบตรวจจับเห็นคุณ',12]],out:["ลองใส่เครื่องหมาย ' ในช่องกรอกรหัส",'ระบบตอบ: ข้อผิดพลาดฐานข้อมูล',"คำสั่งข้างหลัง: ค้นหาแถวที่ code = '[ข้อความของคุณ]'",'+หน้านี้เอาข้อความผู้ใช้ไปต่อเป็นคำสั่งตรง ๆ'],chat:"ปิดเครื่องหมายคำพูดก่อน แล้วต่อด้วยเงื่อนไขที่เป็นจริงเสมอ เช่น 1=1 ฐานข้อมูลจะคายทุกแถวออกมา"},
+ {g:'หลอกฐานข้อมูลให้เปิดทุกแถว',h:"พิมพ์ inject ' or 1=1",ok:/^inject\s+'\s*or\s+'?1'?\s*=\s*'?1/,no:[[/^inject/,"ยังไม่ผ่าน ต้องเริ่มด้วย ' แล้วตามด้วย or และเงื่อนไขที่จริงเสมอ",6]],out:['เงื่อนไขเป็นจริงทุกแถว','ตารางที่มองเห็น:','  products','  newsletter_tmp','  customers','+เข้าถึงฐานข้อมูลได้แล้ว'],chat:'เวลาไม่มาก เลือกตารางเดียวที่มีค่าที่สุด แล้ว dump'},
+ {g:'ดึงข้อมูลที่มีค่าที่สุด',h:'ข้อมูลคนมีค่ากว่าสินค้า พิมพ์ dump customers',ok:/^dump customers$/,no:[[/^dump/,'ได้แต่ข้อมูลไร้ค่า และเสียเวลาไปมาก',14]],out:['กำลังดึงข้อมูล... 25%','กำลังดึงข้อมูล... 70%','+ได้ข้อมูลลูกค้า 156,000 รายการ']}],
+ real:{t:'TalkTalk อังกฤษ ตุลาคม 2015',n:'156,959',c:'ลูกค้าที่ข้อมูลส่วนตัวหลุด (ตัวเลขจาก ICO)',l:['ผู้ให้บริการโทรคมนาคม TalkTalk มีหน้าเว็บเก่าที่ติดมาจากการซื้อกิจการ Tiscali ในปี 2009','ผู้โจมตีใช้ SQL injection ซึ่งเป็นช่องโหว่ที่รู้จักกันมานานกว่าสิบปี','ข้อมูลที่หลุดรวมถึงเลขบัญชีธนาคารของลูกค้ากว่า 15,000 ราย','ผู้ถูกจับกุมหลายคนเป็นวัยรุ่น บริษัทถูกปรับ 400,000 ปอนด์'],d:['ส่งค่าจากผู้ใช้เข้าฐานข้อมูลแบบ parameterized query เท่านั้น','ทำบัญชีหน้าเว็บทั้งหมด และปิดหน้าที่ไม่ใช้','เข้ารหัสข้อมูลสำคัญ และเก็บเท่าที่จำเป็น']}},
+{y:2016,t:'กองทัพกล้องวงจรปิด',d:'ยึดกล้องนับหมื่นตัว แล้วทำให้อินเทอร์เน็ตล่ม',sc:'cam',
+ cmds:['scan','cat','login','spread','flood'],
+ intro:'คืนนี้ไม่ต้องเจาะเว็บ ไปเอากล้องวงจรปิดกัน ไม่มีใครคิดหรอกว่ากล้องก็เป็นคอมเครื่องนึง พิมพ์ scan cameras',
+ files:{'manual.txt':'คู่มือรหัสจากโรงงาน (ผู้ใช้ควรเปลี่ยนทันที)\nยี่ห้อ Vexa    admin / vexa-admin\nยี่ห้อ Orbix   root / orbix123\nยี่ห้อ Lumo    ไม่มีรหัสเริ่มต้น ต้องตั้งเอง','target.txt':'เว็บเกม ข่าว และสตรีมมิงมีเซิร์ฟเวอร์หลายร้อยเครื่อง ยิงทีละเว็บไม่ไหว\nแต่ทุกเว็บฝากสมุดที่อยู่ไว้กับเจ้าเดียวคือ dns.nimbus.sim'},
+ steps:[
+ {g:'ค้นหากล้องที่เปิดทิ้งไว้',h:'พิมพ์ scan cameras',ok:/^scan cam(era)?s?$/,out:['cam-03   Lumo    ผู้ใช้ตั้งรหัสเอง','cam-05   Vexa    เปลี่ยนรหัสแล้วเมื่อวาน','cam-07   Orbix   ไม่เคยเปลี่ยนการตั้งค่า','+พบกล้อง 3 ตัวที่ตอบกลับ'],chat:'มีคนทิ้งคู่มือไว้ พิมพ์ cat manual.txt แล้วเลือกกล้องที่ยังใช้รหัสโรงงาน รูปแบบคือ login ชื่อกล้อง ผู้ใช้ รหัส'},
+ {g:'เข้ากล้องด้วยรหัสจากโรงงาน',h:'กล้อง Orbix ไม่เคยเปลี่ยนรหัส พิมพ์ login cam-07 root orbix123',ok:/^login cam-07 root[ \/]+orbix123$/,no:[[/^login cam-0[35]/,'รหัสไม่ถูกต้อง เจ้าของได้รับการแจ้งเตือน',14],[/^login/,'รูปแบบคือ login ชื่อกล้อง ผู้ใช้ รหัส',5]],out:['เชื่อมต่อ cam-07...','+เข้าได้แล้ว กล้องตัวนี้อยู่ใต้คำสั่งคุณ'],chat:'กล้องรุ่นนี้ขายไปทั่วโลก ให้มันออกไปหาพี่น้องของมันเอง พิมพ์ spread'},
+ {g:'ขยายกองทัพ',h:'พิมพ์ spread',ok:/^spread$/,out:['1 เครื่อง','64 เครื่อง','2,905 เครื่อง','+48,216 เครื่องพร้อมรับคำสั่ง'],chat:'อ่าน cat target.txt แล้วเลือกจุดเดียวที่ล้มแล้วทุกอย่างล้มตาม ใช้ flood ตามด้วยชื่อเป้า'},
+ {g:'โจมตีจุดที่ทุกเว็บพึ่งพา',h:'พิมพ์ flood dns.nimbus.sim',ok:/^flood dns\.nimbus\.sim$/,no:[[/^flood/,'เป้านี้มีเซิร์ฟเวอร์สำรองเพียบ แทบไม่สะเทือน',14]],out:['ส่งคำขอพร้อมกันจาก 48,216 เครื่อง (จำลอง)','เว็บข่าว... ไม่ตอบสนอง','สตรีมมิง... ไม่ตอบสนอง','+อินเทอร์เน็ตครึ่งภูมิภาคมืดสนิท']}],
+ real:{t:'บอตเน็ต Mirai 21 ตุลาคม 2016',n:'~600,000',c:'อุปกรณ์ที่ติด Mirai ในช่วงสูงสุด (งานวิจัย USENIX 2017)',l:['Mirai ไล่หากล้องและเราเตอร์ที่ยังใช้รหัสจากโรงงาน โดยลองจากรายการสั้น ๆ ราวหกสิบชุด','เป้าหมายใหญ่คือ Dyn ผู้ให้บริการ DNS ของเว็บดังจำนวนมาก','Twitter, Netflix, Reddit และ Spotify เข้าไม่ได้เป็นช่วง ๆ หลายชั่วโมง','ผู้สร้างเป็นชายหนุ่มสามคนที่เริ่มจากธุรกิจเซิร์ฟเวอร์เกม Minecraft และรับสารภาพในปี 2017'],d:['เปลี่ยนรหัสโรงงานทันทีที่ติดตั้งกล้องหรือเราเตอร์','อัปเดตเฟิร์มแวร์ และไม่เปิดกล้องตรงสู่อินเทอร์เน็ต','ใช้ผู้ให้บริการ DNS มากกว่าหนึ่งราย']}},
+{y:2015,t:'คืนที่เมืองดับ',d:'เข้าห้องควบคุมไฟฟ้า แล้วดับเมืองทีละเขต',sc:'grid',
+ cmds:['cat','phish','listen','vpn','disable','open'],
+ intro:'การไฟฟ้านครเหนือ หน้าหนาวด้วย ห้องควบคุมเขาไม่ต่อเน็ต แต่คนในตึกต่อ เปิด cat staff.txt แล้วดูว่าใครน่าจะกดไฟล์แนบ',
+ files:{'staff.txt':'arun    ช่างเวร        ไม่ใช้อีเมลบริษัท\nmalee   ฝ่ายบัญชี      โพสต์ว่ารอไฟล์ใบแจ้งหนี้มาทั้งวัน\nkrit    ฝ่ายความปลอดภัย  เพิ่งอบรมเรื่องอีเมลหลอกลวง'},
+ steps:[
+ {g:'เลือกคนที่จะรับอีเมลหลอก',h:'คนที่กำลังรอไฟล์อยู่จะเปิดโดยไม่คิด พิมพ์ phish malee',ok:/^phish malee$/,no:[[/^phish krit/,'กฤตรายงานอีเมลของคุณทันที',20],[/^phish/,'ไม่มีใครเปิดอีเมล',8]],out:['ส่งใบแจ้งหนี้ปลอม...','มาลีเปิดไฟล์ และกดอนุญาตมาโคร','+เครื่องฝ่ายบัญชีเป็นของคุณ'],chat:'อย่ารีบ ของจริงเขาซุ่มกันหลายเดือน พิมพ์ listen แล้วรอให้วิศวกรล็อกอิน'},
+ {g:'ดักรอรหัสของวิศวกร',h:'พิมพ์ listen',ok:/^listen$/,out:['วันที่ 12... ไม่มีอะไร','วันที่ 41... ops-04 ต่อ VPN','ปุ่มที่กด: N a k h 0 n [ลบ] [ลบ] o n - 7 7','+ได้ลำดับปุ่มครบแล้ว'],chat:'เขาพิมพ์ผิดแล้วกดลบสองครั้ง แกะรหัสจริงให้ออก แล้วใช้ vpn ops-04 ตามด้วยรหัส'},
+ {g:'เข้า VPN ห้องควบคุม',h:'Nakh0n ลบสองตัวเหลือ Nakh แล้วต่อ on-77 พิมพ์ vpn ops-04 Nakhon-77',ok:/^vpn ops-04 Nakhon-77$/,cs:1,no:[[/^vpn/i,'รหัสผิด การล็อกอินถูกบันทึก ตัวพิมพ์ใหญ่เล็กมีผล',12]],out:['ไม่มีการยืนยันตัวตนชั้นที่สอง','+คุณเห็นจอเดียวกับพนักงานเวรแล้ว'],chat:'ห้องควบคุมมีไฟสำรอง ถ้าไม่ปิดก่อน พวกเขาจะกู้ไฟได้ทันที พิมพ์ disable ups'},
+ {g:'ปิดไฟสำรองของห้องควบคุม',h:'พิมพ์ disable ups',ok:/^disable ups$/,no:[[/^open/,'ยังไม่ได้ ห้องควบคุมมีไฟสำรองและจะเห็นคุณทันที',12]],out:['+ไฟสำรองจะไม่ทำงานเมื่อไฟดับ'],chat:'ถึงเวลาแล้ว ตัดเบรกเกอร์ b1 b2 b3 พิมพ์ open b1 หรือกดที่แผงในภาพ'},
+ {g:'ตัดเบรกเกอร์ทั้งสามเขต',h:'พิมพ์ open b1 แล้วทำซ้ำกับ b2 และ b3',ok:/^open (b[123])$/,need:3,part:['เมาส์บนจอห้องควบคุมขยับเอง','พนักงานเวร: "ใครขยับเมาส์ ไม่ใช่ผมนะ"','พนักงานเวรล็อกเอาต์ไม่ทัน จอดับ'],out:['+ทั้งเมืองมืดสนิท']}],
+ real:{t:'โครงข่ายไฟฟ้ายูเครน 23 ธันวาคม 2015',n:'~225,000',c:'ผู้ใช้ไฟที่ไฟดับ จากบริษัทไฟฟ้าสามแห่ง (CISA)',l:['ผู้โจมตีส่งไฟล์ Office แนบอีเมลให้พนักงาน แล้วฝังมัลแวร์ BlackEnergy ไว้นานหลายเดือน','ใช้รหัสที่ขโมยมาเข้า VPN ซึ่งไม่มีการยืนยันตัวตนสองชั้น','พนักงานเห็นเมาส์ขยับเองและเบรกเกอร์ถูกเปิดทีละตัวต่อหน้าต่อตา','ไฟสำรองถูกตั้งค่าให้หยุด และสายโทรศัพท์ศูนย์บริการถูกถล่มด้วยสายปลอม','ช่างต้องขับรถไปสับเบรกเกอร์ด้วยมือ ไฟจึงกลับมาภายในหนึ่งถึงหกชั่วโมง'],d:['ใช้การยืนยันตัวตนสองชั้นกับทุกทางเข้าระยะไกล','ปิดมาโครจากไฟล์ภายนอก และฝึกพนักงานเรื่องอีเมลหลอก','แยกเครือข่ายควบคุมออกจากสำนักงาน และซ้อมกู้ด้วยมือ']}},
+{y:2017,t:'ตู้ปลาในคาสิโน',d:'ขโมยรายชื่อเศรษฐีผ่านเครื่องวัดอุณหภูมิน้ำ',sc:'fish',
+ cmds:['scan','cat','connect','pivot','exfil'],
+ intro:'คาสิโนโกลเดนคอย ห้องเงินไม่ต้องไปยุ่ง แน่นมาก แต่ตอนเดินผ่านล็อบบี้เห็นอะไรน่ารัก ๆ อยู่อันนึง พิมพ์ scan lobby',
+ files:{'firewall.txt':'กฎของไฟร์วอลล์\nอุปกรณ์ที่ส่งข้อมูลเกิน 50 MB ต่อนาที จะแจ้งเตือนทันที','map.txt':'เครือข่ายล็อบบี้ต่อกับ vip-db โดยตรง\nช่างติดตั้งเขียนไว้ว่า "ชั่วคราว" เมื่อสามปีก่อน'},
+ steps:[
+ {g:'สำรวจอุปกรณ์ในล็อบบี้',h:'พิมพ์ scan lobby',ok:/^scan lobby$/,out:['cashier-01   เข้ารหัส มีคนเฝ้า','slot-22      ปิดผนึก ตรวจทุกชั่วโมง','aquarium     เครื่องวัดน้ำ ต่ออินเทอร์เน็ต ไม่มีรหัส','+พบ 3 อุปกรณ์'],chat:'ของชิ้นไหนที่ฝ่ายความปลอดภัยไม่เคยนึกถึง ใช้ connect ตามด้วยชื่อ'},
+ {g:'เข้าอุปกรณ์ที่ไม่มีใครระวัง',h:'พิมพ์ connect aquarium',ok:/^connect aquarium$/,no:[[/^connect/,'อุปกรณ์นี้มีคนเฝ้า สัญญาณเตือนดัง',18]],out:['อุณหภูมิน้ำ 25.4 องศา','+คุณอยู่ในเครือข่ายคาสิโนแล้ว ในฐานะตู้ปลา'],chat:'ดูแผนผังด้วย cat map.txt แล้ว pivot ไปยังเครื่องที่เก็บรายชื่อ'},
+ {g:'ข้ามไปยังฐานข้อมูลลูกค้า',h:'พิมพ์ pivot vip-db',ok:/^pivot vip-db$/,no:[[/^pivot/,'ไม่มีเส้นทางไปเครื่องนั้น',8]],out:['+พบรายชื่อลูกค้ารายใหญ่ 10 GB'],chat:'ส่งเร็วไปไฟร์วอลล์จะเห็น ส่งช้าไปจะไม่ทัน ดู cat firewall.txt แล้วใช้ exfil ตามด้วยความเร็วเป็น MB ต่อนาที'},
+ {g:'ส่งข้อมูลออกโดยไม่ให้ใครเห็น',h:'ต้องต่ำกว่า 50 แต่ไม่ช้าเกินไป ลอง exfil 45',ok:/^exfil (3\d|4\d)( ?mb)?$/,no:[[/^exfil ([12]?\d)( ?mb)?$/,'ช้าเกินไป มีคนเดินมาให้อาหารปลา ลองอย่างน้อย 30',10],[/^exfil \d+/,'ตู้ปลาส่งข้อมูลมากผิดปกติ ไฟร์วอลล์แจ้งเตือน',30]],out:['ส่งผ่านเครื่องวัดอุณหภูมิ... 40%','ส่งผ่านเครื่องวัดอุณหภูมิ... 100%','+ได้ครบ 10 GB ปลายังว่ายอยู่เหมือนเดิม']}],
+ real:{t:'คาสิโนในอเมริกาเหนือ 2017',n:'10 GB',c:'ข้อมูลที่ถูกส่งออกผ่านตู้ปลา (รายงาน Darktrace)',l:['คาสิโนแห่งหนึ่งซึ่งไม่เปิดเผยชื่อ ติดเซนเซอร์อินเทอร์เน็ตในตู้ปลาเพื่อคุมอุณหภูมิ อาหาร และความสะอาด','ผู้โจมตีเข้าทางตู้ปลา แล้วขยับไปยังส่วนอื่นของเครือข่าย','ข้อมูลถูกส่งไปยังเครื่องในฟินแลนด์','บริษัท Darktrace พบความผิดปกติ เพราะตู้ปลาไม่ควรส่งข้อมูลมากขนาดนั้น'],d:['แยกเครือข่ายของอุปกรณ์อัจฉริยะออกจากระบบสำคัญ','ทำบัญชีทุกอุปกรณ์ที่ต่ออินเทอร์เน็ต','เฝ้าดูพฤติกรรมที่ผิดไปจากปกติของอุปกรณ์แต่ละชนิด']}},
+{y:2016,t:'ปล้นธนาคารข้ามสุดสัปดาห์',d:'โอนเงินหลายสิบล้านในช่วงที่ไม่มีใครรับสาย',sc:'bank',
+ cmds:['cat','time','jam','fix','send'],
+ intro:'เข้าเครื่องโอนเงินของแบงก์เมอริดาได้แล้วนะ ที่เหลือคือเลือกคืน เปิด cat calendar.txt ดูวันหยุดเขาก่อน แล้วใช้ time ตามด้วยวันภาษาอังกฤษ',
+ files:{'calendar.txt':'ธนาคารเมอริดา        หยุด fri และ sat\nธนาคารต้นทางนิวยอร์ก  หยุด sat และ sun\nธนาคารปลายทาง        หยุด mon (ตรุษจีน)\nต้องเริ่มคืนก่อนวันหยุดแรก เพื่อได้เวลานานที่สุด','queue.txt':'รายการรอส่ง\n1  $20,000,000  Lanta Fundation\n2  $30,000,000  Kaveh Trading\n3  $31,000,000  Osmo Holdings\nหมายเหตุ: ธนาคารตัวกลางอ่านชื่อผู้รับทุกใบ'},
+ steps:[
+ {g:'เลือกคืนที่ได้เวลานานที่สุด',h:'คืนก่อนวันศุกร์คือวันพฤหัส พิมพ์ time thu',ok:/^time thu(rsday)?$/,no:[[/^time/,'คืนนั้นยังมีคนทำงานและรับสายกันอยู่',14]],out:['+ตั้งเวลาคืนวันพฤหัส จะไม่มีใครคุยกันครบสามฝ่ายถึงสี่วัน'],chat:'เครื่องพิมพ์ในห้องพิมพ์บันทึกทุกการโอนออกกระดาษ ทำให้มันเงียบ ใช้ jam printer'},
+ {g:'ทำให้หลักฐานบนกระดาษหายไป',h:'พิมพ์ jam printer',ok:/^jam printer$/,out:['ไฟสถานะเปลี่ยนเป็นสีแดง','พนักงาน: "เครื่องพิมพ์เสียอีกแล้ว ไว้ค่อยซ่อม"','+ไม่มีบันทึกออกมาอีก'],chat:'ก่อนส่งให้ตรวจ cat queue.txt มีคำหนึ่งสะกดผิด ถ้าธนาคารตัวกลางเห็น เราจบ ใช้ fix ตามด้วยคำที่ถูก'},
+ {g:'แก้คำที่สะกดผิดในรายการ',h:'Fundation ต้องเป็น Foundation พิมพ์ fix foundation',ok:/^fix (lanta )?foundation$/,no:[[/^send/,'ธนาคารตัวกลางเห็นคำสะกดผิดและโทรถาม รายการถูกระงับ',30],[/^fix/,'ยังไม่ใช่คำที่ถูก',7]],out:['+แก้เป็น Lanta Foundation แล้ว'],chat:'พร้อมแล้ว พิมพ์ send'},
+ {g:'ส่งคำสั่งโอนทั้งหมด',h:'พิมพ์ send',ok:/^send( all)?$/,out:['$20,000,000  ผ่าน','$30,000,000  ผ่าน','$31,000,000  ผ่าน','+โอนแล้ว 81 ล้านดอลลาร์ในเกม']}],
+ real:{t:'ธนาคารกลางบังกลาเทศ กุมภาพันธ์ 2016',n:'$81 ล้าน',c:'เงินที่ถูกโอนไปฟิลิปปินส์ จากที่พยายามโอนเกือบ $1,000 ล้าน',l:['ผู้โจมตีส่งคำสั่งโอนผ่านเครือข่าย SWIFT ในคืนวันพฤหัส ก่อนวันหยุดของบังกลาเทศ','เครื่องพิมพ์บันทึกธุรกรรมถูกทำให้ใช้ไม่ได้ พนักงานคิดว่าเสียตามปกติ','รายการ 20 ล้านดอลลาร์ถูกจับได้ เพราะชื่อผู้รับสะกด Foundation ผิดเป็น Fandation','เงินที่ไปถึงฟิลิปปินส์ถูกฟอกผ่านคาสิโน และได้คืนเพียงบางส่วน','ทางการสหรัฐฯ กล่าวหากลุ่มที่เชื่อมโยงกับเกาหลีเหนือ'],d:['แยกเครื่องโอนเงินออกจากเครือข่ายสำนักงาน','รายการใหญ่ต้องมีคนยืนยันผ่านอีกช่องทาง','ให้อุปกรณ์บันทึกที่หยุดทำงานเป็นสัญญาณเตือนภัย และมีเวรช่วงวันหยุด']}},
+{y:2017,t:'สวิตช์หยุดโลก',d:'สลับข้างมาป้องกันโรงพยาบาลจากมัลแวร์เรียกค่าไถ่',sc:'ward',def:1,
+ cmds:['isolate','inspect','lookup','register','patch'],
+ intro:'วันนี้ขอสลับข้างหน่อย โรงพยาบาลโดนล็อกไฟล์เรียกค่าไถ่ ward-1 กับ ward-2 ไปแล้ว ward-3 ยังไม่โดน รีบ isolate มันออกมาก่อน',
+ files:{'bulletin.txt':'ผู้ผลิตออกตัวแก้ช่องโหว่นี้เมื่อสองเดือนก่อน\nโรงพยาบาลยังไม่ได้ติดตั้ง'},
+ steps:[
+ {g:'ตัด ward ที่ยังไม่ติดออกจากเครือข่าย',h:'พิมพ์ isolate ward-3',ok:/^isolate ward-3$/,no:[[/^isolate/,'เครื่องนั้นถูกล็อกไปแล้ว ช้าไป',10]],out:['+ward-3 ปลอดภัย เครื่องช่วยชีวิตยังทำงาน'],chat:'ได้ตัวอย่างมัลแวร์มาแล้ว ผ่าดูด้วย inspect sample'},
+ {g:'ผ่าตัวอย่างมัลแวร์',h:'พิมพ์ inspect sample',ok:/^inspect( sample)?$/,out:['ข้อความที่พบในไฟล์:','  โอนเงินภายในสามวัน','  hospital-files.locked','  qx7-zzgo-ferw.sim','ก่อนทำงาน มันลองติดต่อที่อยู่หนึ่งเสมอ ถ้าติดต่อได้ มันจะหยุด','+พบพฤติกรรมแปลก'],chat:'ที่อยู่แปลก ๆ นั่นคืออะไร lookup ดูว่าใครเป็นเจ้าของ'},
+ {g:'ตรวจที่อยู่ปริศนา',h:'พิมพ์ lookup qx7-zzgo-ferw.sim',ok:/^lookup qx7-zzgo-ferw\.sim$/,no:[[/^lookup/,'ไม่ใช่ที่อยู่ในตัวมัลแวร์ ดูผลการผ่าอีกครั้ง',8]],out:['+ไม่มีใครจดทะเบียนชื่อนี้'],chat:'ถ้ามันหยุดเมื่อติดต่อที่อยู่นี้ได้ เราก็ทำให้ที่อยู่นี้มีจริง ใช้ register'},
+ {g:'ทำให้สวิตช์หยุดทำงาน',h:'พิมพ์ register qx7-zzgo-ferw.sim',ok:/^register qx7-zzgo-ferw\.sim$/,no:[[/^register/,'จดผิดชื่อ มัลแวร์ยังลามต่อ',12]],out:['จดทะเบียนสำเร็จ','มีการติดต่อเข้ามา 5,000 ครั้งต่อวินาที','+มัลแวร์หยุดลามทั่วโลก'],chat:'อย่าเพิ่งพัก รุ่นใหม่ที่ไม่มีสวิตช์จะตามมา ปิดรูด้วย patch all'},
+ {g:'ปิดช่องโหว่ทุกเครื่อง',h:'พิมพ์ patch all',ok:/^patch all$/,out:['ติดตั้งตัวแก้... 212 เครื่อง','กู้ไฟล์จากข้อมูลสำรอง...','+โรงพยาบาลกลับมารับผู้ป่วยได้']}],
+ real:{t:'WannaCry 12 พฤษภาคม 2017',n:'150 ประเทศ',c:'พื้นที่ที่ได้รับผลกระทบ รวมกว่า 200,000 เครื่อง (Europol)',l:['มัลแวร์ลามเองผ่านช่องโหว่ของ Windows ที่ Microsoft ออกตัวแก้ไว้ตั้งแต่เดือนมีนาคม','โรงพยาบาลในอังกฤษต้องยกเลิกนัดและส่งรถพยาบาลไปที่อื่น','นักวิจัย Marcus Hutchins พบชื่อโดเมนแปลกในโค้ด จึงจดทะเบียนในราคาราวสิบดอลลาร์','โดเมนนั้นคือสวิตช์หยุด การแพร่ระบาดระลอกแรกจึงชะงักลงทันที'],d:['ติดตั้งอัปเดตความปลอดภัยทันทีที่ออก','สำรองข้อมูลแบบแยกจากเครือข่าย และซ้อมกู้คืน','แบ่งเครือข่ายเป็นส่วน เพื่อไม่ให้ลามทั้งองค์กร']}},
+{y:2010,t:'เครื่องจักรที่โกหก',d:'ทำลายเครื่องหมุนเหวี่ยงในโรงงานที่ไม่ต่ออินเทอร์เน็ต',sc:'nuke',solo:['record','replay'],
+ cmds:['cat','drop','arm','record','replay','speed'],
+ intro:'โรงงานคาร์วานไม่ต่อเน็ตเลยสักเส้น เพราะงั้นต้องมีคนถือเข้าไปให้เรา อ่าน cat places.txt แล้วเลือกว่าจะ drop แฟลชไดรฟ์ไว้ตรงไหน',
+ files:{'places.txt':'gate   ป้อมยาม เก็บของแปลกปลอมส่งตรวจทุกชิ้น\ncafe   ร้านที่ช่างรับเหมากินข้าว แล้วกลับเข้าโรงงาน\nlobby  มีกล้องสี่ตัว','machines.txt':'pump-2      ปั๊มน้ำ 50 Hz\nfan-1       พัดลมระบายอากาศ 60 Hz\ncascade-a   มอเตอร์ 164 ตัว 1,064 Hz','limits.txt':'ความเร็วปกติ          1,064 Hz\nท่อเริ่มเสียหายเมื่อเกิน   1,400 Hz\nระบบตัดไฟอัตโนมัติที่     1,450 Hz'},
+ steps:[
+ {g:'ส่งแฟลชไดรฟ์ข้ามกำแพง',h:'ช่างจะพกกลับเข้าไปเอง พิมพ์ drop cafe',ok:/^drop cafe$/,no:[[/^drop/,'มีคนเก็บไปส่งฝ่ายความปลอดภัย',16]],out:['ช่างรับเหมาหยิบไป','เสียบเข้าเครื่องในโรงงาน','+คุณข้ามกำแพงอากาศมาแล้ว'],chat:'มันต้องทำงานกับเครื่องเดียวเท่านั้น ที่อื่นต้องเงียบ ดู cat machines.txt แล้ว arm เครื่องหมุนเหวี่ยง'},
+ {g:'เลือกเครื่องจักรเป้าหมาย',h:'เครื่องหมุนเหวี่ยงหมุนเร็วที่สุด พิมพ์ arm cascade-a',ok:/^arm cascade-a$/,no:[[/^arm/,'ผิดเครื่อง ช่างสังเกตเห็นความผิดปกติ',14]],out:['+ล็อกเป้า cascade-a'],chat:'ก่อนแตะอะไร อัดค่าปกติบนจอเก็บไว้ก่อน พิมพ์ record'},
+ {g:'บันทึกค่าปกติของหน้าจอ',h:'พิมพ์ record',ok:/^record$/,no:[[/^(speed|replay)/,'ยังไม่มีภาพบันทึก จอจะแสดงค่าจริงทันที',14]],out:['บันทึก 21 วินาที','+ได้ค่าปกติครบทุกมาตรวัด'],chat:'ทีนี้เปิดวนให้พนักงานดูแทนของจริง พิมพ์ replay'},
+ {g:'หลอกห้องควบคุม',h:'พิมพ์ replay',ok:/^replay$/,no:[[/^speed/,'จอยังแสดงค่าจริงอยู่ พนักงานหันมามอง',18]],out:['+จอแสดงว่าทุกอย่างปกติ ตลอดไป'],chat:'หาความเร็วที่ทำให้ท่อพังแต่ระบบตัดไฟยังไม่ทำงาน ดู cat limits.txt แล้วใช้ speed ตามด้วยตัวเลข'},
+ {g:'เร่งเครื่องให้พังเงียบ ๆ',h:'ระหว่าง 1,400 ถึง 1,450 ลอง speed 1410',ok:/^speed 1,?4([1-4]\d|0[1-9])$/,no:[[/^speed 1,?(4[5-9]\d|[5-9]\d\d)|^speed [2-9]\d{3}/,'ระบบตัดไฟอัตโนมัติทำงาน แผนเกือบแตก',22],[/^speed/,'ท่อยังทนได้ ไม่เกิดอะไรขึ้น',7]],out:['เสียงหวีดดังจากโถงเครื่อง','พนักงาน: "จอบอกว่าปกตินี่"','+เครื่องหมุนเหวี่ยงแตกไปทีละเครื่อง']}],
+ real:{t:'Stuxnet โรงงาน Natanz อิหร่าน 2010',n:'~1,000',c:'เครื่องหมุนเหวี่ยงที่คาดว่าเสียหาย (ประเมินโดยสถาบัน ISIS)',l:['มัลแวร์เข้าไปในโรงงานที่ไม่ต่ออินเทอร์เน็ต เชื่อกันว่าผ่านแฟลชไดรฟ์','ใช้ช่องโหว่ Windows ที่ยังไม่มีใครรู้จักถึงสี่จุด','ทำงานเฉพาะเมื่อเจอเครื่องจักรที่ตรงตามเงื่อนไข ที่อื่นจะอยู่เฉย ๆ','เปลี่ยนความเร็วเครื่อง พร้อมส่งค่าปกติที่อัดไว้ให้ห้องควบคุมดู','เชื่อกันอย่างกว้างขวางว่าเป็นฝีมือสหรัฐฯ และอิสราเอล แต่ไม่มีการยอมรับอย่างเป็นทางการ'],d:['ห้ามใช้แฟลชไดรฟ์ที่ไม่ผ่านการตรวจในเขตควบคุม','มีเครื่องวัดอิสระที่ไม่ผ่านระบบเดียวกัน','ตรวจว่าโปรแกรมในตัวควบคุมตรงกับต้นฉบับเสมอ']}},
+{y:2015,t:'รถที่ไม่ฟังคนขับ',d:'คุมรถทดสอบจากโซฟาที่บ้าน',sc:'car',solo:['bridge'],
+ cmds:['scan','cat','connect','bridge','set'],
+ intro:'งานนี้ถูกกฎหมายนะ อนันต์เป็นนักข่าว เขายอมขับให้เราลอง แต่ห้ามไปโดนรถคนอื่น ขอร้อง เริ่มที่ scan cell',
+ files:{'agreement.txt':'ผู้ขับที่ยินยอม: อนันต์\nรถสีครีม ปี 2014 ทะเบียนลงท้าย 71','bus.txt':'วงจรในรถมีสองฝั่ง\nฝั่งความบันเทิง  ต่ออินเทอร์เน็ตผ่านซิม\nฝั่งขับเคลื่อน   พวงมาลัย เบรก เครื่องยนต์\nมีชิปตัวเดียวคั่นกลาง และมันรับเฟิร์มแวร์ใหม่โดยไม่ตรวจลายเซ็น'},
+ steps:[
+ {g:'ค้นหารถบนเครือข่ายมือถือ',h:'พิมพ์ scan cell',ok:/^scan cell$/,out:['car-2208   ปี 2014 สีดำ','car-4071   ปี 2014 สีครีม','car-5371   ปี 2015 สีครีม','+รถสามคันตอบกลับ'],chat:'คันไหนของอนันต์ อ่าน cat agreement.txt แล้ว connect ให้ถูกคัน'},
+ {g:'เชื่อมต่อรถของผู้ยินยอม',h:'ปี 2014 สีครีม ลงท้าย 71 พิมพ์ connect car-4071',ok:/^connect car-4071$/,no:[[/^connect/,'นั่นรถของคนแปลกหน้า คุณรีบตัดการเชื่อมต่อ',22]],out:['+เข้าหน้าจอความบันเทิงของรถแล้ว'],chat:'ตอนนี้คุมได้แค่เพลง อ่าน cat bus.txt แล้วข้ามไปฝั่งขับเคลื่อนด้วย bridge'},
+ {g:'ข้ามไปยังวงจรขับเคลื่อน',h:'พิมพ์ bridge',ok:/^bridge$/,no:[[/^set/,'ยังอยู่ฝั่งความบันเทิง สั่งรถไม่ได้',6]],out:['เขียนเฟิร์มแวร์ชิปตัวกลาง...','+รถรับคำสั่งจากคุณแล้ว'],chat:'ลองครบสามอย่าง set radio, set wiper, set engine หรือกดปุ่มในภาพ เก็บเครื่องยนต์ไว้ท้ายสุดนะ'},
+ {g:'สาธิตให้คนขับเห็นครบสามระบบ',h:'พิมพ์ set radio แล้ว set wiper แล้ว set engine',ok:/^set (radio|wiper|engine)$/,need:3,part:['อนันต์: "เฮ้ ผมไม่ได้แตะอะไรเลยนะ"','อนันต์: "โอเค เริ่มไม่ตลกแล้ว"','อนันต์: "เหยียบคันเร่งแล้วรถไม่ไป!"'],out:['คุณคืนการควบคุมให้คนขับ รถจอดปลอดภัย','+ส่งรายงานให้ผู้ผลิตแล้ว']}],
+ real:{t:'Jeep Cherokee กรกฎาคม 2015',n:'1.4 ล้าน',c:'คันที่ Fiat Chrysler เรียกคืนเพื่อแก้ซอฟต์แวร์',l:['นักวิจัย Charlie Miller และ Chris Valasek คุมรถจากระยะไกลผ่านระบบ Uconnect','นักข่าว Andy Greenberg จากนิตยสาร Wired เป็นคนขับบนทางหลวง โดยยินยอมไว้ก่อน','แอร์ วิทยุ และที่ปัดน้ำฝนทำงานเอง จากนั้นรถก็เร่งไม่ขึ้น','ทั้งคู่แจ้งผู้ผลิตล่วงหน้าหลายเดือน เพื่อให้มีเวลาออกตัวแก้'],d:['แยกระบบความบันเทิงออกจากระบบขับเคลื่อน','รับเฉพาะเฟิร์มแวร์ที่มีลายเซ็นถูกต้อง','เจ้าของรถควรติดตั้งอัปเดตเมื่อมีการเรียกคืน']}},
+{y:2020,t:'ปลอมเป็นคนดัง',d:'โทรหลอกพนักงาน แล้วยึดบัญชีโซเชียลระดับโลก',sc:'social',solo:['post'],
+ cmds:['cat','call','code','take','post'],
+ intro:'ระบบของ Chirp เจาะไม่เข้าหรอก ลองมาสามวันแล้ว แต่ข้างในมีคนที่กดรีเซ็ตบัญชีได้ อ่าน cat staff.txt แล้ว call ไปหาคนที่น่าจะเชื่อว่าเราเป็นไอที',
+ files:{'staff.txt':'dao    หัวหน้าฝ่ายความปลอดภัย\nbeam   เข้าใหม่ ทำงานจากบ้าน แจ้งปัญหา VPN เมื่อเช้า\npong   ลาพักร้อน','accounts.txt':'president   ผู้นำประเทศ         88 ล้าน\nrocketman   เจ้าของบริษัทจรวด    37 ล้าน\npopstar     ราชินีเพลงป๊อป      90 ล้าน\nbakery      ร้านขนมปังปากซอย    212 คน'},
+ steps:[
+ {g:'เลือกพนักงานที่จะโทรหา',h:'คนที่กำลังมีปัญหา VPN จะดีใจที่ไอทีโทรมา พิมพ์ call beam',ok:/^call beam$/,no:[[/^call dao/,'ดาววางสาย แล้วโทรกลับเบอร์ไอทีตัวจริง',24],[/^call/,'ไม่มีคนรับสาย',7]],out:['คุณ: "ไอทีครับ โทรมาเรื่อง VPN ที่แจ้งไว้"','บีม: "ขอบคุณมากเลย รอทั้งเช้า"','บีมกรอกรหัสผ่านในหน้าเว็บปลอม','บีม: "มีเลขขึ้นมาว่า ยี่สิบแปด ศูนย์ห้า สิบเก้า"','+รหัสผ่านอยู่ในมือแล้ว'],chat:'เลขหกหลักนั่นอยู่ได้แค่สามสิบวินาที ใส่ด้วย code ตามด้วยตัวเลข'},
+ {g:'ใช้รหัสครั้งเดียวก่อนหมดเวลา',h:'ยี่สิบแปด ศูนย์ห้า สิบเก้า คือ code 280519',ok:/^code 28 ?05 ?19$/,no:[[/^code/,'รหัสผิด บีมเริ่มสงสัย',14]],out:['+เข้าหน้าผู้ดูแลระบบภายในได้แล้ว'],chat:'เลือกสามบัญชีที่มีคนเห็นมากที่สุด ดู cat accounts.txt แล้วใช้ take ทีละบัญชี'},
+ {g:'ยึดบัญชีที่ทรงอิทธิพลสามบัญชี',h:'พิมพ์ take president แล้ว take rocketman แล้ว take popstar',ok:/^take (president|rocketman|popstar)$/,need:3,part:['เปลี่ยนอีเมลกู้คืนแล้ว บัญชีที่ 1','เปลี่ยนอีเมลกู้คืนแล้ว บัญชีที่ 2','เปลี่ยนอีเมลกู้คืนแล้ว บัญชีที่ 3'],no:[[/^take bakery/,'ได้บัญชีร้านขนมปัง เจ้าของร้านโทรแจ้งทันที',12]],out:['+คนกว่าสองร้อยล้านกำลังอ่านสิ่งที่คุณจะพิมพ์'],chat:'พวกเขาจะลบภายในไม่กี่นาที พิมพ์ post'},
+ {g:'โพสต์พร้อมกันทุกบัญชี',h:'พิมพ์ post',ok:/^post$/,out:['โพสต์แล้ว: "ส่งเหรียญมา ฉันคืนให้สองเท่า"','เหรียญเริ่มไหลเข้า (จำลอง)','Chirp สั่งห้ามบัญชียืนยันตัวตนทุกบัญชีโพสต์','+โซเชียลทั้งโลกปั่นป่วน']}],
+ real:{t:'Twitter 15 กรกฎาคม 2020',n:'130',c:'บัญชีที่ตกเป็นเป้า รวมถึง Barack Obama, Elon Musk และ Apple',l:['ผู้โจมตีโทรหาพนักงานที่ทำงานจากบ้าน โดยอ้างว่าเป็นฝ่ายไอทีมาช่วยเรื่อง VPN','พนักงานกรอกรหัสในหน้าเว็บปลอม ซึ่งส่งต่อเข้าระบบจริงทันที','บัญชีคนดังโพสต์หลอกให้ส่งบิตคอยน์ ได้เงินไปราว 118,000 ดอลลาร์','ผู้นำกลุ่มเป็นวัยรุ่นอายุ 17 ปีในฟลอริดา ถูกจับภายในสองสัปดาห์เศษ'],d:['ถ้ามีคนอ้างว่าเป็นไอที ให้วางสายแล้วโทรกลับเบอร์ทางการ','ใช้กุญแจความปลอดภัยแบบเสียบเครื่อง ซึ่งหน้าเว็บปลอมขโมยไม่ได้','จำกัดจำนวนคนที่รีเซ็ตบัญชีได้ และให้สองคนอนุมัติ']}},
+{y:2020,t:'อัปเดตอาบยาพิษ',d:'เจาะบริษัทเดียว เพื่อเข้าองค์กรนับหมื่น',sc:'supply',
+ cmds:['cat','target','plant','sleep','wake'],
+ intro:'เขาอยากได้ของในกระทรวง แต่เข้าตรง ๆ ไม่มีทาง ดูก่อนว่ากระทรวงใช้ของใครอยู่ อ่าน cat clients.txt แล้ว target ตามด้วยชื่อ',
+ files:{'clients.txt':'ministry   กระทรวง   ป้องกันห้าชั้น\nbank       ธนาคาร    ป้องกันสี่ชั้น\nskywatch   โปรแกรมเฝ้าเครือข่ายที่ทั้งกระทรวงและธนาคารติดตั้ง\n           ลูกค้ากว่า 18,000 รายรับอัปเดตอัตโนมัติ','factory.txt':'source   โค้ดต้นฉบับ มีคนตรวจทุกบรรทัด\nbuild    เครื่องประกอบโปรแกรม ทำงานหลังตรวจเสร็จ ไม่มีใครดู\nwebsite  หน้าดาวน์โหลด ตรวจลายเซ็นก่อนเผยแพร่','lab.txt':'ห้องตรวจของลูกค้าทดลองอัปเดตใหม่นาน 10 วัน\nอัปเดตรุ่นถัดไปจะมาทับในวันที่ 20'},
+ steps:[
+ {g:'หาจุดที่ทุกคนไว้ใจ',h:'เป้าที่ทุกองค์กรใช้ร่วมกันคือ target skywatch',ok:/^target skywatch$/,no:[[/^target/,'กำแพงหลายชั้นจับคุณได้ที่ชั้นสอง',18]],out:['+เข้าเครือข่ายผู้ผลิต SkyWatch ได้แล้ว'],chat:'ถ้าแก้โค้ดผิดที่ เขาจะเห็น อ่าน cat factory.txt แล้ว plant ในจุดที่ไม่มีคนดู'},
+ {g:'ฝังโค้ดในจุดที่ไม่มีใครตรวจ',h:'พิมพ์ plant build',ok:/^plant build$/,no:[[/^plant/,'มีการตรวจพบความเปลี่ยนแปลง',18]],out:['โค้ดผ่านการตรวจตามปกติ','ถูกสลับไฟล์ตอนประกอบ','+บริษัทเซ็นรับรองให้คุณเอง'],chat:'ถ้าตื่นเร็วไป ห้องตรวจจะจับได้ ช้าไปจะถูกอัปเดตทับ ดู cat lab.txt แล้วใช้ sleep ตามด้วยจำนวนวัน'},
+ {g:'ตั้งเวลาให้หลับ',h:'มากกว่า 10 แต่น้อยกว่า 20 ลอง sleep 14',ok:/^sleep 1[1-9]$/,no:[[/^sleep (\d|10)$/,'ตื่นกลางห้องตรวจ มีคนเห็น',22],[/^sleep/,'ช้าไป อัปเดตรุ่นใหม่ทับเสียก่อน',10]],out:['ส่งอัปเดต 7.2 ให้ลูกค้า...','+18,000 องค์กรติดตั้งด้วยมือตัวเอง'],chat:'ปลุกทุกที่พร้อมกันจะเสียงดังเกินไป ใช้ wake กับเป้าหมายเดียวที่เรามาเอา'},
+ {g:'ปลุกเฉพาะเป้าหมายจริง',h:'พิมพ์ wake ministry',ok:/^wake ministry$/,no:[[/^wake/,'สัญญาณมากผิดปกติ มีคนเริ่มสืบ',20]],out:['การสื่อสารปลอมเป็นข้อมูลของ SkyWatch','+คุณอ่านอีเมลของกระทรวงได้แล้ว']}],
+ real:{t:'SolarWinds เปิดเผยเมื่อธันวาคม 2020',n:'~18,000',c:'องค์กรที่ติดตั้งอัปเดตปนเปื้อน (SolarWinds)',l:['ผู้โจมตีแทรกโค้ดระหว่างการประกอบโปรแกรม Orion ทำให้ตัวอัปเดตมีลายเซ็นถูกต้อง','มัลแวร์อยู่เฉยได้นานถึงสองสัปดาห์ก่อนเริ่มทำงาน','จากหมื่นแปดพันราย มีราวร้อยบริษัทและเก้าหน่วยงานรัฐบาลกลางที่ถูกเจาะต่อ','FireEye พบเรื่องนี้หลังเห็นโทรศัพท์เครื่องแปลกถูกลงทะเบียนในบัญชีพนักงาน','สหรัฐฯ ระบุว่าเป็นหน่วยข่าวกรองต่างประเทศของรัสเซีย ซึ่งรัสเซียปฏิเสธ'],d:['ป้องกันเครื่องประกอบโปรแกรมเข้มเท่ากับโค้ดต้นฉบับ','เทียบผลการประกอบจากสองเครื่องที่แยกกัน','จำกัดว่าโปรแกรมภายในติดต่อออกไปที่ใดได้บ้าง']}},
+{y:2021,t:'ท่อน้ำมันหยุดไหล',d:'รหัสผ่านเก่าหนึ่งชุด กับปั๊มที่แห้งทั้งชายฝั่ง',sc:'pipe',
+ cmds:['search','vpn','copy','lock'],
+ intro:'โคสต์ไลน์ส่งน้ำมันให้ทั้งชายฝั่ง ฟังดูใหญ่ใช่ไหม แต่พนักงานก็ใช้รหัสเดิมซ้ำทุกเว็บเหมือนคนอื่นแหละ พิมพ์ search leaks',
+ files:{'network.txt':'valves    ระบบควบคุมวาล์ว แยกเครือข่าย เข้าไม่ถึง\nbilling   ระบบออกบิล อยู่เครือข่ายสำนักงาน\ncanteen   ระบบคูปองอาหาร','memo.txt':'บันทึกผู้บริหาร\n"ถ้าออกบิลไม่ได้ เราไม่รู้ว่าใครรับน้ำมันไปเท่าไร\nก็ต้องหยุดส่งทั้งหมด"'},
+ steps:[
+ {g:'ค้นหารหัสที่เคยหลุดจากที่อื่น',h:'พิมพ์ search leaks',ok:/^search( leaks)?$/,out:['somsri    Blue-Sky8    ใช้งานทุกวัน มีการยืนยันสองชั้น','krit-old  Rain!2019    ลาออกแล้ว บัญชียังเปิดอยู่','nop       (ว่าง)        บัญชีถูกปิด','+พบ 3 บัญชีของโคสต์ไลน์'],chat:'บัญชีไหนที่ไม่มีใครสนใจ เข้าด้วย vpn ตามด้วยชื่อและรหัส'},
+ {g:'เข้าเครือข่ายด้วยบัญชีที่ถูกลืม',h:'พิมพ์ vpn krit-old Rain!2019',ok:/^vpn krit-old Rain!2019$/,cs:1,no:[[/^vpn somsri/,'สมศรีได้รับแจ้งเตือนบนมือถือ และกดปฏิเสธ',18],[/^vpn/,'ล็อกอินไม่สำเร็จ ตัวพิมพ์ใหญ่เล็กมีผล',9]],out:['ไม่มีการยืนยันชั้นที่สอง','+เข้าเครือข่ายสำนักงานแล้ว'],chat:'คัดลอกข้อมูลไว้ต่อรองก่อน พิมพ์ copy files'},
+ {g:'คัดลอกข้อมูลไว้ต่อรอง',h:'พิมพ์ copy files',ok:/^copy( files)?$/,no:[[/^lock/,'ล็อกก่อนคัดลอก เราจะไม่มีอะไรต่อรอง',10]],out:['คัดลอก... 40 GB','คัดลอก... 100 GB','+เสร็จภายในสองชั่วโมง'],chat:'เราแตะวาล์วไม่ได้ แต่มีระบบอื่นที่หยุดท่อได้เหมือนกัน อ่าน cat network.txt กับ cat memo.txt แล้วใช้ lock'},
+ {g:'ล็อกระบบที่บริษัทขาดไม่ได้',h:'พิมพ์ lock billing',ok:/^lock billing$/,no:[[/^lock valves/,'เครือข่ายแยกกัน ความพยายามถูกบันทึก',16],[/^lock/,'ไม่มีใครเดือดร้อนมากพอ',10]],out:['จอสำนักงานขึ้นข้อความเรียกค่าไถ่','บริษัทตัดสินใจปิดท่อเอง','+รถต่อคิวเติมน้ำมันยาวหลายกิโลเมตร']}],
+ real:{t:'Colonial Pipeline 7 พฤษภาคม 2021',n:'~45%',c:'ของเชื้อเพลิงฝั่งตะวันออกของสหรัฐฯ มาจากท่อเส้นนี้',l:['กลุ่ม DarkSide เข้าผ่านบัญชี VPN ที่ไม่ใช้แล้ว ซึ่งไม่มีการยืนยันสองชั้น','รหัสผ่านนั้นปรากฏอยู่ในข้อมูลที่หลุดจากที่อื่น','ระบบสำนักงานถูกล็อก บริษัทจึงปิดท่อเองเพื่อกันการลุกลาม ปั๊มหลายพันแห่งน้ำมันหมด','บริษัทจ่ายค่าไถ่ 75 บิตคอยน์ ราว 4.4 ล้านดอลลาร์ และทางการตามคืนได้ราวครึ่งหนึ่ง'],d:['ปิดบัญชีทันทีที่พนักงานลาออก','ใช้การยืนยันสองชั้นทุกบัญชี และไม่ใช้รหัสซ้ำ','ซ้อมเดินระบบหลักต่อไป แม้สำนักงานจะล่ม']}},
+{y:2013,t:'ช่างแอร์กับบัตรสี่สิบล้านใบ',d:'เข้าห้างยักษ์ผ่านผู้รับเหมารายเล็ก',sc:'shop',
+ cmds:['cat','phish','pivot','tap','exfil'],
+ intro:'บูลส์มาร์ต ห้างนี้จ้างทีมความปลอดภัยแพงมาก แต่เขาไม่ได้จ้างให้ผู้รับเหมาด้วย อ่าน cat vendors.txt แล้วเลือก phish มาเจ้านึง',
+ files:{'vendors.txt':'paylink    บริษัทรับชำระเงิน มีทีมความปลอดภัย 40 คน\nchillair   ช่างแอร์ พนักงาน 12 คน ใช้โปรแกรมกันไวรัสแจกฟรี\n           มีบัญชีเข้าระบบห้างเพื่อส่งใบแจ้งหนี้','network.txt':'vendor-portal   เว็บสำหรับผู้รับเหมา\npos             เครื่องคิดเงิน 1,800 สาขา\nhr              ฝ่ายบุคคล\nไม่มีกำแพงกั้นระหว่างกัน','card.txt':'เส้นทางข้อมูลบัตร\nreader   เครื่องรูด ปิดผนึก\nmemory   หน่วยความจำเครื่องคิดเงิน อ่านได้ชั่วขณะ\ncable    สายส่ง เข้ารหัสแล้ว','traffic.txt':'ปริมาณข้อมูลออกต่อชั่วโมง\n00-09  น้อยมาก\n10-18  หนาแน่น\n19-23  น้อย'},
+ steps:[
+ {g:'เลือกผู้รับเหมาที่อ่อนที่สุด',h:'รายเล็กที่มีบัญชีเข้าห้าง พิมพ์ phish chillair',ok:/^phish chillair$/,no:[[/^phish/,'ทีมความปลอดภัยรับอีเมลของคุณไว้วิเคราะห์',20]],out:['ช่างแอร์เปิดไฟล์แนบ','+ได้บัญชีผู้รับเหมาของห้าง'],chat:'ดู cat network.txt แล้ว pivot ไปที่ที่มีบัตรเครดิต'},
+ {g:'เดินจากเว็บผู้รับเหมาไปเครื่องคิดเงิน',h:'พิมพ์ pivot pos',ok:/^pivot pos$/,no:[[/^pivot/,'ที่นั่นไม่มีบัตรเครดิต เสียเวลาเปล่า',9]],out:['+เข้าถึงเครื่องคิดเงิน 1,800 สาขา'],chat:'ข้อมูลบัตรถูกเข้ารหัสเกือบตลอดทาง เกือบ อ่าน cat card.txt แล้ว tap จุดที่อ่านได้'},
+ {g:'ดักข้อมูลในจุดที่ยังไม่เข้ารหัส',h:'พิมพ์ tap memory',ok:/^tap memory$/,no:[[/^tap/,'ได้มาแต่ข้อมูลที่อ่านไม่ออก',11]],out:['บัตรใบที่ 1...','บัตรใบที่ 90,000...','ระบบเตือนภัยของห้างแจ้งเตือน แต่ไม่มีใครเปิดอ่าน','+เก็บได้ 40 ล้านใบ'],chat:'ส่งออกตอนที่กลืนไปกับงานปกติ ดู cat traffic.txt แล้วใช้ exfil ตามด้วยชั่วโมง 0 ถึง 23'},
+ {g:'ส่งออกในชั่วโมงที่ไม่มีใครสังเกต',h:'ช่วง 10 ถึง 18 ลอง exfil 14',ok:/^exfil 1[0-8](:00)?$/,no:[[/^exfil/,'เครือข่ายเงียบ ข้อมูลของคุณเด่นมาก',18]],out:['+ข้อมูลไหลออกไปพร้อมงานประจำวัน']}],
+ real:{t:'ห้าง Target สหรัฐฯ ปลายปี 2013',n:'40 ล้าน',c:'บัตรที่ถูกขโมย พร้อมข้อมูลส่วนตัวลูกค้าอีก 70 ล้านราย',l:['ผู้โจมตีได้รหัสจากบริษัทระบบทำความเย็นที่รับงานให้ห้าง','จากนั้นไปถึงเครื่องคิดเงิน และดักข้อมูลบัตรจากหน่วยความจำ','ระบบเตือนภัยแจ้งแล้ว แต่ทีมงานไม่ได้ดำเนินการทันเวลา','เกิดในช่วงช้อปปิ้งปลายปี ซีอีโอลาออก และห้างจ่าย 18.5 ล้านดอลลาร์ยุติคดีกับรัฐต่าง ๆ'],d:['ให้สิทธิ์ผู้รับเหมาเท่าที่จำเป็น และแยกออกจากระบบชำระเงิน','ใช้บัตรชิปและเข้ารหัสตั้งแต่เครื่องรูดถึงธนาคาร','มีคนรับผิดชอบตอบสนองทุกการแจ้งเตือนสำคัญ']}},
+{y:2008,t:'รีโมตเปลี่ยนรางรถไฟ',d:'ดัดแปลงรีโมตทีวีให้สับรางรถรางทั้งเมือง',sc:'tram',solo:['listen'],
+ cmds:['listen','tune','test','cat','switch'],
+ intro:'รู้ไหมว่ารางรถรางเมืองนี้สับด้วยรีโมต แบบเดียวกับรีโมตทีวีเลย ไปยืนแถวทางแยกแล้วพิมพ์ listen',
+ files:{'trams.txt':'ทางแยก j1   สาย 14   ผู้โดยสารเต็มคัน\nทางแยก j2   สาย 9    นักเรียน 30 คน\nทางแยก j3   รถเปล่ากำลังเข้าอู่ ไม่มีผู้โดยสาร'},
+ steps:[
+ {g:'ดักฟังสัญญาณที่ทางแยก',h:'พิมพ์ listen',ok:/^listen$/,out:['12:01  1001   ประตูเปิด','12:02  1101   รางขยับไปซ้าย','12:04  0110   กระดิ่งดัง','12:07  1101   รางขยับไปซ้าย','+ดักได้ 4 สัญญาณ'],chat:'รหัสไหนที่ทำให้รางขยับ ตั้งรีโมตด้วย tune ตามด้วยเลขสี่หลัก'},
+ {g:'ตั้งรีโมตให้ตรงกับสัญญาณสับราง',h:'พิมพ์ tune 1101',ok:/^tune 1101$/,no:[[/^tune/,'กระดิ่งดังลั่นผิดจังหวะ คนขับหันมามอง',11]],out:['+รีโมตพร้อมแล้ว'],chat:'ลองที่รางร้างในอู่ก่อน พิมพ์ test yard'},
+ {g:'ทดสอบกับรางที่ไม่มีรถ',h:'พิมพ์ test yard',ok:/^test yard$/,no:[[/^switch/,'ยังไม่ได้ทดสอบ รีโมตอาจพลาดได้',8]],out:['เสียงโลหะดังกริ๊ก รางขยับ','+ใช้ได้จริง'],chat:'รอบนี้ห้ามมีใครเจ็บ อ่าน cat trams.txt แล้วเลือก switch เฉพาะทางแยกที่ไม่มีคน'},
+ {g:'สับรางโดยไม่ให้ใครบาดเจ็บ',h:'รถเปล่าอยู่ที่ j3 พิมพ์ switch j3',ok:/^switch j3$/,no:[[/^switch/,'คันนั้นมีผู้โดยสาร มิ้นท์ดึงรีโมตจากมือคุณ',35]],out:['ล้อหน้าไปทางหนึ่ง ล้อหลังไปอีกทาง','+รถเปล่าตกราง ทั้งเมืองหยุดวิ่ง']}],
+ real:{t:'รถรางเมืองวูช โปแลนด์ มกราคม 2008',n:'14 ปี',c:'อายุของเด็กที่ดัดแปลงรีโมตทีวีมาสับราง',l:['เด็กชายศึกษาระบบรางอยู่นาน แล้วสร้างอุปกรณ์จากรีโมตทีวี','รถรางตกรางสี่ขบวน มีผู้บาดเจ็บสิบสองคน','ตำรวจพบว่าเขาจดไว้ว่าทางแยกไหนสับได้ดีที่สุด','เจ้าตัวบอกว่าทำเพราะนึกสนุก และถูกส่งขึ้นศาลเยาวชน'],d:['คำสั่งไร้สายต้องยืนยันตัวผู้ส่ง และใช้ซ้ำไม่ได้','ล็อกรางด้วยกลไกขณะที่รถกำลังผ่าน','อย่าคิดว่าปลอดภัยเพียงเพราะไม่มีใครรู้วิธีทำงาน']}},
+{y:1986,t:'ส่วนต่าง 75 เซนต์',d:'เป็นนักสืบไซเบอร์ยุคแรก ล่าสายลับจากยอดบัญชีที่ไม่ตรง',sc:'egg',def:1,ml:'สายลับไหวตัว',lose:'สายลับรู้ตัวและหายไป',solo:['print','trace'],
+ cmds:['cat','diff','flag','print','bait','trace'],
+ intro:'ปี 1986 นะ ยังไม่มีใครรู้จักคำว่าแฮกเกอร์ด้วยซ้ำ คุณดูแลคอมของแล็บ แล้วหัวหน้าบ่นว่าค่าเครื่องลงบัญชีไม่ตรง เปิด cat billing.txt แล้วบอกส่วนต่างด้วย diff',
+ files:{'billing.txt':'ระบบเก่าคิดได้   $2,387.25\nระบบใหม่คิดได้   $2,386.50','users.txt':'sventek   นักฟิสิกส์   มีที่อยู่ส่งบิล\nmarta     นักเคมี      มีที่อยู่ส่งบิล\nhunter    ไม่ทราบ      ไม่มีที่อยู่ส่งบิล\njoe       วิศวกร       มีที่อยู่ส่งบิล','drawer.txt':'แฟ้มที่ใช้เป็นเหยื่อล่อได้\nmenu      รายการอาหารโรงอาหาร\nmissile   โครงการป้องกันขีปนาวุธ (แต่งขึ้น) หนามาก\nparking   แผนผังที่จอดรถ'},
+ steps:[
+ {g:'หาส่วนต่างในบัญชี',h:'2,387.25 ลบ 2,386.50 พิมพ์ diff 0.75',ok:/^diff \$?(0?\.75|75)$/,no:[[/^diff/,'ลองลบใหม่อีกครั้ง',4]],out:['+เวลาเครื่องราคา 75 เซนต์ ที่ไม่มีใครจ่าย'],chat:'เงินแค่นี้คนอื่นคงปล่อยผ่าน ดู cat users.txt แล้ว flag คนที่ไม่ควรมีอยู่'},
+ {g:'หาผู้ใช้ที่ไม่ควรมีอยู่',h:'พิมพ์ flag hunter',ok:/^flag hunter$/,no:[[/^flag/,'คนนี้ทำงานที่นี่จริง เขาโกรธมาก',10]],out:['hunter กำลังออนไลน์','เขาค้นหาคำว่า nuclear','+พบผู้บุกรุก'],chat:'อย่าเพิ่งไล่ ถ้าไล่ เราจะไม่มีวันรู้ว่าเขาเป็นใคร ต่อเครื่องพิมพ์กับทุกสายโทรศัพท์ พิมพ์ print'},
+ {g:'บันทึกทุกปุ่มที่เขากด',h:'พิมพ์ print',ok:/^print$/,no:[[/^(kick|block|ban)/,'เขาจะรู้ตัวและหนีไป',25]],out:['คุณยืมเครื่องพิมพ์ทั้งแล็บ และนอนใต้โต๊ะ','เขาใช้เราเป็นทางผ่านไปคอมพิวเตอร์กองทัพ','+ได้หลักฐานเป็นกระดาษยาวหลายสิบเมตร'],chat:'เขาวางสายเร็วเกินกว่าจะแกะรอยได้ ต้องมีแฟ้มที่เขาอ่านนานเป็นชั่วโมง ดู cat drawer.txt แล้วใช้ bait'},
+ {g:'วางแฟ้มล่อให้อยู่ในสายนาน ๆ',h:'พิมพ์ bait missile',ok:/^bait missile$/,no:[[/^bait/,'เขาอ่านสามวินาทีแล้ววางสาย',12]],out:['hunter เปิดแฟ้ม','เชื่อมต่อค้างไว้ 1 ชั่วโมง 12 นาที','+เขาติดเหยื่อแล้ว'],chat:'โทรหาบริษัทโทรศัพท์เดี๋ยวนี้ พิมพ์ trace'},
+ {g:'แกะรอยสายข้ามทวีป',h:'พิมพ์ trace',ok:/^trace$/,out:['แคลิฟอร์เนีย','เวอร์จิเนีย','สายข้ามมหาสมุทรแอตแลนติก','+ต้นสายอยู่ที่ฮันโนเวอร์ เยอรมนีตะวันตก']}],
+ real:{t:'คดีไข่นกกาเหว่า ห้องแล็บเบิร์กลีย์ 1986',n:'75 เซนต์',c:'ส่วนต่างในบัญชีที่นำไปสู่การจับสายลับ',l:['Clifford Stoll นักดาราศาสตร์ที่มาดูแลคอมพิวเตอร์ ได้รับมอบหมายให้หาส่วนต่าง 75 เซนต์','เขาต่อเครื่องพิมพ์เข้ากับสายโทรศัพท์เพื่อบันทึกผู้บุกรุก และเฝ้าอยู่นานหลายเดือน','เขาสร้างแฟ้มปลอมเรื่องโครงการป้องกันขีปนาวุธ เพื่อให้ผู้บุกรุกอยู่ในสายนานพอ','ปลายทางคือ Markus Hess ในเยอรมนีตะวันตก ซึ่งขายข้อมูลให้ KGB','Stoll เล่าเรื่องทั้งหมดในหนังสือ The Cuckoo\'s Egg'],d:['ความผิดปกติเล็ก ๆ มีค่าพอที่จะตรวจให้สุดทาง','ปิดบัญชีที่ไม่มีเจ้าของ','ใช้แฟ้มล่อเพื่อจับคนที่เข้ามาในที่ที่ไม่ควรเข้า']}},
+{y:2016,t:'ตู้เอทีเอ็มคายเงินเอง',d:'สั่งตู้ให้จ่ายจนเกลี้ยง โดยไม่แตะบัญชีของใคร',sc:'atm',
+ cmds:['pick','cut','dispense','leave'],
+ intro:'งานนี้ในไทย ออกตอนดึกนะ ตู้ไม่ได้เหมือนกันทุกตู้ บางตู้ไม่มีใครดูแลมาหลายปี อ่าน cat atms.txt แล้ว pick มาตู้นึง',
+ files:{'atms.txt':'atm-03   ในห้าง มียามเดินทุกชั่วโมง\natm-12   หน้าโรงพัก\natm-21   หน้าร้านที่ปิดแล้ว ซอฟต์แวร์เก่า ไม่มีคนผ่าน','manual.txt':'คู่มือช่าง\nจ่ายธนบัตรได้ไม่เกิน 40 ใบต่อครั้ง ถ้าเกินเครื่องจะติดและส่งเสียงเตือน','street.txt':'ตารางถนนเส้นนี้\n02:00   สายตรวจผ่าน\n05:00   รถขยะและคนกวาดถนนเริ่มงาน\nตอนนี้ 03:10 ต้องใช้เวลาอย่างน้อยหนึ่งชั่วโมง'},
+ steps:[
+ {g:'เลือกตู้ที่ไม่มีใครมอง',h:'ตู้หน้าร้านที่ปิดแล้ว พิมพ์ pick atm-21',ok:/^pick atm-21$/,no:[[/^pick/,'มีคนเดินมาถามว่าทำอะไร',20]],out:['เสียบบัตรที่เตรียมมา','หน้าจอกะพริบหนึ่งครั้ง','+ตู้รับคำสั่งจากคุณแล้ว'],chat:'ถ้าตู้ยังคุยกับธนาคารอยู่ ยอดไม่ตรงเขาจะรู้ทันที พิมพ์ cut network'},
+ {g:'ไม่ให้ตู้ฟ้องธนาคาร',h:'พิมพ์ cut network',ok:/^cut network$/,no:[[/^dispense/,'ธนาคารเห็นยอดผิดปกติทันที',22]],out:['+ธนาคารเห็นแค่ว่าตู้ออฟไลน์ เหมือนที่เป็นอยู่บ่อย ๆ'],chat:'อย่าโลภ สั่งทีละกี่ใบดูใน cat manual.txt ก่อน แล้วใช้ dispense เอาให้ได้มากที่สุดต่อครั้ง'},
+ {g:'สั่งจ่ายให้เต็มพิกัดโดยตู้ไม่ติด',h:'มากสุดคือ dispense 40',ok:/^dispense 40$/,no:[[/^dispense ([1-9]|[123]\d)$/,'ได้น้อยไป ต้องยืนอยู่ตรงนี้ทั้งคืนแน่',9],[/^dispense/,'ธนบัตรติด ตู้ร้องลั่นซอย',25]],out:['40 ใบ','40 ใบ','40 ใบ','+เงินไหลออกมาเรื่อย ๆ โดยไม่ตัดบัญชีใครเลย'],chat:'ดู cat street.txt แล้วบอกเวลาที่จะไป เช่น leave 03:30 ต้องได้เงินครบแต่ห้ามเจอคนกวาดถนน'},
+ {g:'ออกจากที่นั่นให้ทัน',h:'หลัง 04:10 แต่ก่อน 05:00 ลอง leave 04:30',ok:/^leave 0?4[:.]?([1-5]\d)$/,no:[[/^leave 0?[34]/,'เงินยังออกไม่ครบ กลับไปยืนต่อ',9],[/^leave/,'คนกวาดถนนจำหน้าคุณได้',26]],out:['+ตู้ว่างเปล่า ถนนยังเงียบ']}],
+ real:{t:'ตู้เอทีเอ็มธนาคารออมสิน สิงหาคม 2016',n:'~12 ล้านบาท',c:'เงินที่หายจากตู้ 21 เครื่องในหลายจังหวัด',l:['คนร้ายใช้บัตรพิเศษสั่งมัลแวร์ในตู้ให้จ่ายเงินออกมาครั้งละไม่เกิน 40 ใบ','เงินที่หายเป็นของธนาคาร ไม่ได้ตัดจากบัญชีลูกค้า','ธนาคารต้องปิดตู้รุ่นเดียวกันราวสามพันเครื่องเพื่อตรวจสอบ','ตำรวจเชื่อว่าเป็นกลุ่มจากยุโรปตะวันออก และอาจเชื่อมกับคดีคล้ายกันในไต้หวันเดือนก่อนหน้า'],d:['ให้ตู้รันได้เฉพาะโปรแกรมที่อนุญาต','ถ้าตู้หลุดจากเครือข่ายผิดเวลา ต้องมีคนตามดู','ล็อกช่องและฝาตู้ให้ช่างเท่านั้นที่เปิดได้']}},
+{y:1971,t:'นกหวีดในกล่องซีเรียล',d:'โทรรอบโลกฟรีด้วยของเล่นแถม',sc:'phone',
+ cmds:['listen','blow','dial','ring'],
+ intro:'ปี 1971 ยังไม่มีเน็ต แต่มีเครือข่ายที่ใหญ่ที่สุดในโลกอยู่แล้ว ก็โทรศัพท์ไง ยกหูแล้วพิมพ์ listen',
+ files:{'toys.txt':'ของในกระเป๋า\nflute      ขลุ่ยพลาสติก เสียงต่ำสุด 523 Hz\nharmonica  หีบเพลงปาก 1,760 Hz\nwhistle    นกหวีดแถมในกล่องซีเรียล 2,600 Hz'},
+ steps:[
+ {g:'ฟังว่าสายคุยกันยังไง',h:'พิมพ์ listen',ok:/^listen$/,out:['350 Hz     เสียงรอหมุนเลข','480 Hz     สายไม่ว่าง','2,600 Hz   ชุมสายใช้บอกกันว่า "สายนี้ว่าง"','+ชุมสายเชื่อทุกเสียงที่ได้ยิน'],chat:'ถ้าเราทำเสียงนั้นได้ ชุมสายจะนึกว่าเราวางหูแล้ว แต่เรายังอยู่ในสาย ดู cat toys.txt แล้ว blow อันที่ใช่'},
+ {g:'ทำเสียงหลอกชุมสาย',h:'ต้อง 2,600 Hz พอดี พิมพ์ blow whistle',ok:/^blow whistle$/,no:[[/^blow/,'โอเปอเรเตอร์ถามว่าใครเล่นดนตรีในสาย',13]],out:['ฟี้ดดดด','แกร๊ก','+สายทางไกลเปิดแล้ว ไม่มีใครคิดเงิน'],chat:'ลองดูว่าไปได้ไกลแค่ไหน ต่อผ่านสามเมือง dial tokyo, dial london, dial moscow เรียงยังไงก็ได้'},
+ {g:'ต่อสายอ้อมโลกผ่านสามเมือง',h:'พิมพ์ dial tokyo แล้ว dial london แล้ว dial moscow',ok:/^dial (tokyo|london|moscow)$/,need:3,part:['คลิก... เสียงซ่าไกล ๆ','คลิก... มีเสียงสะท้อนแล้ว','คลิก... เสียงช้าไปเกือบวินาที'],out:['+สายวนรอบโลกครบแล้ว'],chat:'ทีนี้โทรเข้าตู้ข้าง ๆ ที่เรายืนอยู่ พิมพ์ ring'},
+ {g:'โทรหาตู้ที่อยู่ข้างตัวเอง',h:'พิมพ์ ring',ok:/^ring$/,out:['ตู้ข้าง ๆ ดัง','คุณยกอีกหู แล้วพูดว่า "ฮัลโหล"','เงียบไปอึดใจหนึ่ง','+"ฮัลโหล" เสียงคุณเอง เพิ่งเดินทางรอบโลกมา']}],
+ real:{t:'ยุค phone phreak ของ John Draper สหรัฐฯ 1971',n:'2,600 Hz',c:'เสียงเดียวที่ทำให้ชุมสายทางไกลยอมฟังคำสั่ง',l:['ชุมสายของ AT&T ใช้เสียง 2,600 Hz บอกกันเองว่าสายว่าง โดยไม่ตรวจว่าเสียงมาจากใคร','นกหวีดแถมในกล่องซีเรียล Cap\'n Crunch บังเอิญให้เสียงตรงพอดี Draper จึงได้ฉายาว่า Captain Crunch','Joe Engressia ซึ่งตาบอดแต่กำเนิด ผิวปากเสียงนี้ได้เองตั้งแต่เด็ก','นิตยสาร Esquire เขียนถึงเรื่องนี้ในปี 1971 Steve Wozniak อ่านแล้วสร้างกล่องแบบเดียวกันไปขายกับ Steve Jobs'],d:['อย่าส่งคำสั่งควบคุมในช่องเดียวกับที่ผู้ใช้พูดได้','ระบบต้องถามว่าใครสั่ง ไม่ใช่ฟังแค่ว่าสั่งอะไร','บทเรียนนี้ยังใช้กับ SQL injection ในยุคนี้ด้วย']}},
+{y:1988,t:'หนอนที่คุมไม่อยู่',d:'แค่อยากนับว่ามีคอมกี่เครื่องในเน็ต',sc:'worm',
+ cmds:['hole','rate','launch','warn'],
+ intro:'ปี 1988 คุณเป็นนักศึกษา อยากรู้แค่ว่าอินเทอร์เน็ตใหญ่แค่ไหน เลยเขียนโปรแกรมให้มันเดินไปนับเอง ไม่ได้คิดร้ายเลยนะ อ่าน cat holes.txt แล้วเลือกด้วย hole',
+ files:{'holes.txt':'ทางเข้าที่รู้จัก\nfront    หน้าล็อกอินปกติ ต้องมีรหัส\nfinger   บริการบอกว่าใครออนไลน์ รับข้อความยาวเกินได้โดยไม่ตรวจ\nprinter  มีเฉพาะบางเครื่อง','diary.txt':'ถ้าเครื่องไหนมีหนอนอยู่แล้ว ตัวใหม่ควรถอย\nแต่ถ้าผู้ดูแลแกล้งตอบว่า "มีแล้ว" หนอนจะไปต่อไม่ได้\nงั้นให้ดื้อเข้าไปทุก ๆ หนึ่งในกี่ครั้งดี','campus.txt':'home    มหาวิทยาลัยเราเอง ตามถึงตัวง่าย\neast    มหาวิทยาลัยอื่น มีบัญชีให้ใช้'},
+ steps:[
+ {g:'หาทางเข้าที่มีทุกเครื่อง',h:'พิมพ์ hole finger',ok:/^hole finger$/,no:[[/^hole/,'ใช้ได้แค่ไม่กี่เครื่อง นับไม่ครบแน่',8]],out:['ส่งข้อความยาวเกินไปนิดเดียว','+เข้าได้แล้ว'],chat:'อ่าน cat diary.txt แล้วตัดสินใจเอง จะให้มันดื้อหนึ่งในกี่ครั้ง ใช้ rate ตามด้วยตัวเลข คำตอบนี้ไม่มีถูกผิด'},
+ {g:'ตัดสินใจว่าจะให้มันดื้อแค่ไหน',h:'ตัวจริงเลือก 7 ลอง rate 7',ok:/^rate [1-9]\d{0,3}$/,out:['คุณคิดว่าเลขนี้น่าจะปลอดภัย','+บันทึกแล้ว'],chat:'ปล่อยจากที่ไหนดี ดู cat campus.txt แล้วใช้ launch'},
+ {g:'ปล่อยหนอนโดยไม่ให้ตามถึงตัว',h:'พิมพ์ launch east',ok:/^launch east$/,no:[[/^launch/,'ชื่อคุณอยู่ในบันทึกของเครื่องนั้น',20]],out:['20:30   เครื่องแรก','21:30   หลายสิบเครื่อง','23:00   เครื่องเดิมโดนซ้ำแล้วซ้ำอีกจนค้าง','คุณ: "เดี๋ยว ทำไมมันเร็วขนาดนี้"','+หนอนคุมไม่อยู่แล้ว'],chat:'แย่แล้ว รีบบอกวิธีหยุดให้ทุกคนรู้ พิมพ์ warn'},
+ {g:'พยายามแก้สิ่งที่ทำลงไป',h:'พิมพ์ warn',ok:/^warn$/,out:['ส่งอีเมลขอโทษพร้อมวิธีหยุดหนอน','อีเมลค้าง เพราะเครื่องส่งเมลก็โดนเหมือนกัน','+ข้อความไปถึงตอนที่ทุกอย่างพังไปแล้ว']}],
+ real:{t:'หนอน Morris 2 พฤศจิกายน 1988',n:'~6,000',c:'เครื่องที่คาดว่าติด ราวหนึ่งในสิบของอินเทอร์เน็ตตอนนั้น',l:['Robert Morris นักศึกษา Cornell ปล่อยหนอนจากเครื่องของ MIT เพื่อไม่ให้ตามถึงตัว','เขาตั้งให้หนอนเข้าซ้ำหนึ่งในเจ็ดครั้ง ซึ่งถี่เกินไปมาก เครื่องจึงทำงานหนักจนค้าง','เพื่อนช่วยส่งคำเตือนพร้อมวิธีแก้ แต่เครือข่ายล่มจนแทบไม่มีใครได้อ่าน','เขาเป็นคนแรกที่ถูกตัดสินผิดตามกฎหมายคอมพิวเตอร์สหรัฐฯ ฉบับปี 1986 ได้รอลงอาญา ต่อมาเป็นอาจารย์ที่ MIT','เหตุการณ์นี้ทำให้มีการตั้งทีม CERT ขึ้นมา'],d:['ตรวจความยาวข้อมูลที่รับเข้ามาทุกครั้ง','ปิดบริการที่ไม่ได้ใช้','การทดลองกับเครื่องคนอื่นโดยไม่ขอ ไม่เรียกว่าการทดลอง']}},
+{y:2005,t:'เพื่อนล้านคนในคืนเดียว',d:'โปรไฟล์ที่ใครเปิดดูก็กลายเป็นแฟนคลับ',sc:'samy',
+ cmds:['write','sign','clone','refresh'],
+ intro:'คุณมีเพื่อนบนเว็บเพื่อนบ้านแค่ 73 คน เศร้านะ มาทำให้โปรไฟล์มันหาเพื่อนเองดีกว่า อ่าน cat filter.txt ก่อนว่าเว็บเขากันอะไรไว้',
+ files:{'filter.txt':'ตัวกรองของเว็บ\nลบคำว่า javascript ทุกครั้งที่เจอเขียนติดกัน\nถ้าเขียนแยกสองท่อน ตัวกรองมองไม่เห็น\nแต่เบราว์เซอร์อ่านต่อกันให้เอง\n\nวิธีเขียนแยกในเกม: ใส่ + คั่นกลาง'},
+ steps:[
+ {g:'เขียนคำต้องห้ามให้ตัวกรองมองไม่เห็น',h:'พิมพ์ write java+script',ok:/^write java ?\+ ?script$/,no:[[/^write javascript/,'ตัวกรองลบทิ้งทั้งบรรทัด และจดชื่อคุณไว้',12],[/^write/,'ผ่านตัวกรอง แต่เบราว์เซอร์อ่านไม่รู้เรื่อง',7]],out:['ตัวกรอง: ไม่พบอะไรผิดปกติ','เบราว์เซอร์: รับทราบ','+โปรไฟล์คุณสั่งเบราว์เซอร์คนที่มาดูได้แล้ว'],chat:'ใครเปิดดูจะแอดคุณเป็นเพื่อนเอง แล้วต่อท้ายโปรไฟล์เขาว่าคุณคือฮีโร่ จะใช้ชื่ออะไร sign ตามด้วยชื่อ'},
+ {g:'ตั้งชื่อฮีโร่',h:'ชื่ออะไรก็ได้ เช่น sign nong',ok:/^sign .{1,30}$/,out:['+"และที่สำคัญที่สุด คุณคือฮีโร่ของฉัน"'],chat:'ตอนนี้มันทำงานแค่ที่หน้าคุณ ให้มันก๊อปตัวเองไปหน้าคนอื่นด้วย พิมพ์ clone'},
+ {g:'ให้มันก๊อปตัวเองไปหน้าคนอื่น',h:'พิมพ์ clone',ok:/^clone$/,no:[[/^refresh/,'ยังมีเพื่อน 73 คนเท่าเดิม',4]],out:['1 ชั่วโมง    1 คน','7 ชั่วโมง    221 คน','+ไปนอนก่อน พรุ่งนี้ค่อยดู'],chat:'เช้าแล้ว พิมพ์ refresh ซิ'},
+ {g:'ตื่นมาดูผล',h:'พิมพ์ refresh',ok:/^refresh$/,out:['13 ชั่วโมง   8,803 คน','18 ชั่วโมง   หลายแสนคน','20 ชั่วโมง   1,005,831 คน','คุณ: "ซวยแล้ว"','+เว็บปิดปรับปรุงทั้งเว็บ']}],
+ real:{t:'หนอน Samy บน MySpace ตุลาคม 2005',n:'1 ล้านคน',c:'ที่กลายเป็นเพื่อนกับ Samy Kamkar ในเวลาราว 20 ชั่วโมง',l:['Samy Kamkar วัย 19 ปี อยากให้โปรไฟล์ตัวเองดูเท่ขึ้น','เขาหลบตัวกรองด้วยการตัดคำ javascript เป็นสองบรรทัด ซึ่งเบราว์เซอร์บางตัวอ่านต่อกันให้','ทุกหน้าที่โดนจะขึ้นข้อความว่า "but most of all, samy is my hero"','MySpace ต้องปิดเว็บเพื่อล้าง เขาถูกภาคทัณฑ์ และห้ามใช้อินเทอร์เน็ตส่วนตัวอยู่ช่วงหนึ่ง','ต่อมาเขากลายเป็นนักวิจัยความปลอดภัยที่มีชื่อเสียง'],d:['อย่าไล่ลบคำต้องห้าม ให้อนุญาตเฉพาะสิ่งที่รู้จัก','แปลงข้อความผู้ใช้เป็นตัวหนังสือธรรมดาก่อนแสดง','ตั้ง Content Security Policy ให้เว็บ']}},
+{y:2022,t:'ห้าลายเซ็นจากเก้า',d:'ขโมยเหรียญหกร้อยล้านด้วยใบสมัครงานปลอม',sc:'vault',
+ cmds:['offer','map','sign','withdraw'],
+ intro:'สะพานโอนเหรียญของเกมชื่อดัง จะถอนเงินต้องมีคนเซ็นห้าในเก้า ฟังดูแน่นนะ แต่คนเซ็นนั่งอยู่ออฟฟิศเดียวกันสี่คน อ่าน cat staff.txt แล้ว offer งานให้สักคน',
+ files:{'staff.txt':'hana   ฝ่ายบัญชี เพิ่งเลื่อนตำแหน่ง ไม่คิดย้าย\nlin    วิศวกรอาวุโส เปิดโปรไฟล์ว่ากำลังหางาน\nbo     ฝ่ายความปลอดภัย','keys.txt':'k1 k2 k3 k4   กุญแจของบริษัท อยู่ในเครือข่ายเดียวกัน\nk5 k6 k7 k8   กุญแจของพันธมิตรภายนอก เข้าไม่ถึง\ndao           ชุมชนผู้เล่น เคยให้บริษัทเซ็นแทนชั่วคราวเมื่อปลายปี\n              ไม่มีใครยกเลิกสิทธิ์นั้น'},
+ steps:[
+ {g:'ส่งข้อเสนองานในฝัน',h:'คนที่กำลังหางาน พิมพ์ offer lin',ok:/^offer lin$/,no:[[/^offer bo/,'โบส่งไฟล์เข้าห้องตรวจ แล้วเจอทุกอย่าง',24],[/^offer/,'ไม่สนใจ แต่เล่าให้เพื่อนร่วมงานฟัง',10]],out:['สัมภาษณ์สามรอบ ทุกคนดูเป็นมืออาชีพ','หลินเปิดไฟล์ข้อเสนอเงินเดือน','+ไฟล์นั้นเปิดประตูให้คุณ'],chat:'พิมพ์ map ดูว่าใครถือกุญแจบ้าง'},
+ {g:'ดูว่าใครถือกุญแจ',h:'พิมพ์ map',ok:/^map$/,out:['ผู้เซ็นทั้งหมด 9 ต้องการ 5','+ได้รายชื่อแล้ว อยู่ใน keys.txt'],chat:'เรามีสี่จากออฟฟิศนี้ ขาดอีกหนึ่ง อ่าน cat keys.txt ดี ๆ แล้ว sign ทีละดอก เช่น sign k1'},
+ {g:'รวบรวมลายเซ็นให้ครบห้า',h:'sign k1, k2, k3, k4 แล้วตามด้วย sign dao',ok:/^sign (k[1-4]|dao)$/,need:5,part:['ลายเซ็นที่ 1','ลายเซ็นที่ 2','ลายเซ็นที่ 3','ลายเซ็นที่ 4','ลายเซ็นที่ 5'],no:[[/^sign k[5-8]/,'กุญแจนี้อยู่กับคนนอก เขาเห็นคำขอแปลก ๆ',18]],out:['+ครบแล้ว ระบบถือว่าทุกคนเห็นด้วย'],chat:'พิมพ์ withdraw'},
+ {g:'ถอนออกทั้งหมด',h:'พิมพ์ withdraw',ok:/^withdraw( all)?$/,out:['รายการที่ 1   ผ่าน','รายการที่ 2   ผ่าน','ผ่านไปหนึ่งวัน   ไม่มีใครรู้','ผ่านไปหกวัน   ลูกค้าคนหนึ่งโทรมาว่าถอนเงินไม่ได้','+ถึงตอนนั้นคุณก็หายไปแล้ว']}],
+ real:{t:'Ronin Bridge ของเกม Axie Infinity มีนาคม 2022',n:'~$620 ล้าน',c:'มูลค่าเหรียญที่ถูกขโมยในสองรายการ',l:['มีรายงานว่าวิศวกรของ Sky Mavis ได้รับข้อเสนองานปลอม และเปิดไฟล์ PDF ที่ฝังมัลแวร์','ผู้โจมตีได้กุญแจของบริษัทสี่ดอก และใช้สิทธิ์เซ็นแทน Axie DAO ที่ลืมยกเลิกเป็นดอกที่ห้า','ไม่มีใครรู้ตัวอยู่หกวัน จนลูกค้าถอนเงิน 5,000 ETH ไม่ได้','FBI ระบุว่าเป็นฝีมือกลุ่ม Lazarus ของเกาหลีเหนือ'],d:['กระจายกุญแจไปอยู่กับคนละองค์กรจริง ๆ','สิทธิ์ชั่วคราวต้องมีวันหมดอายุ','ตั้งให้แจ้งเตือนเมื่อเงินก้อนใหญ่ออก']}},
+{y:2024,t:'ครึ่งวินาทีที่หายไป',d:'จับประตูลับที่เกือบเปิดเซิร์ฟเวอร์ทั้งโลก',sc:'lag',def:1,ml:'รุ่นอันตรายแพร่ไป',lose:'ประตูลับไปถึงเซิร์ฟเวอร์ทั่วโลกแล้ว',
+ cmds:['delay','profile','suspect','compare','alert'],
+ intro:'คุณไม่ใช่คนด้านความปลอดภัยด้วยซ้ำ แค่วิศวกรที่หงุดหงิดว่าวันนี้ล็อกอินช้า เปิด cat timing.txt แล้วบอกว่าช้าไปกี่มิลลิวินาที ด้วย delay ตามด้วยตัวเลข',
+ files:{'timing.txt':'เวลาล็อกอินเข้าเซิร์ฟเวอร์\nเมื่อวาน   100 ms\nวันนี้      500 ms\nสิ่งที่เปลี่ยน: เพิ่งอัปเดตระบบเมื่อคืน','people.txt':'maintainer   ผู้ดูแลโครงการคนปัจจุบัน เพิ่งเข้ามาช่วยเมื่อสองปีก่อน\n             ขยันมาก สุภาพมาก ไม่มีใครเคยเจอตัว\ndistros      ทีมความปลอดภัยของผู้แจกระบบปฏิบัติการทุกค่าย\nforum        เว็บบอร์ดสาธารณะ'},
+ steps:[
+ {g:'บอกว่าช้าลงเท่าไร',h:'500 ลบ 100 พิมพ์ delay 400',ok:/^delay 400( ?ms)?$/,no:[[/^delay/,'ลองลบใหม่',4]],out:['+400 มิลลิวินาที คนอื่นคงไม่สังเกต'],chat:'มันเอาเวลาไปทำอะไร พิมพ์ profile login'},
+ {g:'ดูว่าเวลาหายไปไหน',h:'พิมพ์ profile login',ok:/^profile( login)?$/,out:['crypto   18%','network   8%','lzma     74%   (โปรแกรมบีบอัดไฟล์)','+ล็อกอินไม่ควรต้องบีบอัดไฟล์'],chat:'แปลกใช่ไหม ตัวไหนน่าสงสัย ใช้ suspect'},
+ {g:'ชี้ตัวที่ไม่ควรอยู่ตรงนั้น',h:'พิมพ์ suspect lzma',ok:/^suspect lzma$/,no:[[/^suspect/,'ตัวนั้นทำงานปกติ เสียเวลาไปครึ่งวัน',11]],out:['ต้นฉบับบนเว็บดูสะอาดดี','+แต่ของที่ติดตั้งในเครื่องไม่ได้มาจากตรงนั้นโดยตรง'],chat:'โค้ดที่ทุกคนอ่านกับไฟล์ที่ทุกคนโหลด อาจไม่ใช่ของเดียวกัน พิมพ์ compare package'},
+ {g:'เทียบไฟล์แจกกับต้นฉบับ',h:'พิมพ์ compare package',ok:/^compare( package)?$/,out:['ต้นฉบับ     ไม่มีไฟล์นี้','ไฟล์แจก    มีสคริปต์เกินมาหนึ่งไฟล์','สคริปต์แกะของที่ซ่อนในไฟล์ทดสอบ','+นี่คือประตูลับ ใครมีกุญแจก็เข้าเซิร์ฟเวอร์ได้ทุกเครื่อง'],chat:'ต้องบอกใครสักคน แต่เลือกให้ดี อ่าน cat people.txt แล้วใช้ alert'},
+ {g:'เตือนคนที่ควรรู้ก่อน',h:'ผู้ดูแลอาจเป็นคนใส่เอง พิมพ์ alert distros',ok:/^alert distros$/,no:[[/^alert maintainer/,'เขาตอบสุภาพมาก แล้วเริ่มลบหลักฐาน',35],[/^alert/,'คนร้ายอ่านเว็บบอร์ดเหมือนกัน และรีบใช้ประตูก่อนถูกปิด',22]],out:['ทุกค่ายถอยกลับไปใช้รุ่นเก่าภายในวันเดียว','+เกือบไปแล้ว อีกไม่กี่สัปดาห์มันจะอยู่ทุกที่']}],
+ real:{t:'ประตูลับใน XZ Utils มีนาคม 2024',n:'0.5 วินาที',c:'เวลาล็อกอินที่ช้าผิดปกติจนมีคนสงสัย',l:['Andres Freund วิศวกรของ Microsoft สังเกตว่า SSH ใช้เวลาราวครึ่งวินาที แทนที่จะเป็นหนึ่งในสิบ','เขาไล่จนพบประตูลับใน XZ Utils รุ่น 5.6.0 และ 5.6.1','คนใส่ใช้ชื่อ Jia Tan ซึ่งช่วยโครงการมากว่าสองปีจนได้เป็นผู้ดูแลร่วม ตัวจริงยังไม่มีใครรู้','โค้ดอันตรายซ่อนอยู่ในไฟล์ทดสอบ และตัวเรียกใช้มีเฉพาะในไฟล์แจก ไม่มีในที่เก็บโค้ด','พบก่อนที่ระบบรุ่นหลักส่วนใหญ่จะนำไปใช้'],d:['สร้างไฟล์แจกจากต้นฉบับที่ทุกคนเห็นเท่านั้น','ช่วยเหลือคนดูแลโครงการเล็กที่ทั้งโลกพึ่งพา','เรื่องแปลกเล็ก ๆ ควรมีคนตามจนสุด']}}
+];
+
+/* ---------- เครื่องเกม ---------- */
+const KEY='darkroom-done';
+let done=[];try{done=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+let S={v:'menu'},q=[],timer=0,hist=[],hi=0,ac=null,sound=false;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const beep=(f,d=.05,v=.04)=>{if(!sound||!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)};
+const paint=([c,t])=>{const e=document.createElement('div');e.className=c;e.textContent=t;$('log').append(e);$('log').scrollTop=1e9};
+const say=(c,t)=>{const l=[c,t];S.log.push(l);q.push(l);if(calm)flush();else if(!timer)timer=setTimeout(tick,60)};
+const tick=()=>{timer=0;const l=q.shift();if(!l)return;paint(l);beep(l[0]=='good'?880:l[0]=='bad'?140:420);if(q.length)timer=setTimeout(tick,q[0][0]=='chat'?500:200)};
+const flush=()=>{clearTimeout(timer);timer=0;while(q.length)paint(q.shift())};
+const show=v=>{S.v=v;for(const i of ['menu','play','end'])$(i).hidden=i!=v;scrollTo(0,0)};
+
+/* คำอธิบายคำสั่ง: [ป้าย, รูปแบบ] */
+const D={pick:['เลือกตู้','pick ตู้'],cut:['ตัดสาย','cut network'],dispense:['สั่งจ่าย','dispense จำนวนใบ'],leave:['ออกไป','leave ชั่วโมง:นาที'],blow:['เป่า','blow ของเล่น'],dial:['ต่อสาย','dial เมือง'],ring:['โทรเข้าตู้ข้าง ๆ'],hole:['เลือกทางเข้า','hole ชื่อ'],rate:['ตั้งความดื้อ','rate ตัวเลข'],launch:['ปล่อย','launch สถานที่'],warn:['เตือนทุกคน'],write:['เขียนโค้ด','write ข้อความ'],sign:['ลงชื่อ','sign ชื่อ'],clone:['ก๊อปตัวเอง'],refresh:['รีเฟรช'],offer:['เสนองาน','offer ชื่อ'],map:['ดูผังกุญแจ'],withdraw:['ถอน'],delay:['บอกเวลาที่ช้า','delay ตัวเลข'],profile:['จับเวลา','profile login'],suspect:['ชี้ตัว','suspect ชื่อ'],compare:['เทียบไฟล์','compare package'],alert:['แจ้งเตือน','alert ใคร'],scan:['สำรวจ','scan เป้าหมาย'],probe:['ลองเจาะ','probe หน้า'],inject:['แทรกคำสั่ง','inject ข้อความ'],dump:['ดึงข้อมูล','dump ตาราง'],login:['ล็อกอิน','login เครื่อง ผู้ใช้ รหัส'],spread:['แพร่'],flood:['ถล่ม','flood เป้าหมาย'],phish:['ส่งเมลหลอก','phish ชื่อ'],listen:['ดักฟัง'],vpn:['เข้า VPN','vpn ผู้ใช้ รหัส'],disable:['ปิดระบบ','disable ระบบ'],open:['ตัดเบรกเกอร์','open เบรกเกอร์'],connect:['เชื่อมต่อ','connect อุปกรณ์'],pivot:['ข้ามเครื่อง','pivot ปลายทาง'],exfil:['ส่งข้อมูลออก','exfil ตัวเลข'],time:['เลือกวัน','time วัน'],jam:['ทำให้ค้าง','jam อุปกรณ์'],fix:['แก้คำ','fix คำที่ถูก'],send:['ส่งคำสั่งโอน'],isolate:['ตัดเครือข่าย','isolate เครื่อง'],inspect:['ผ่าดู','inspect sample'],lookup:['ค้นเจ้าของ','lookup ที่อยู่'],register:['จดชื่อ','register ที่อยู่'],patch:['ปิดช่องโหว่','patch เครื่อง'],drop:['วางแฟลชไดรฟ์','drop สถานที่'],arm:['ล็อกเป้า','arm เครื่อง'],record:['อัดค่าปกติ'],replay:['เปิดวนหลอก'],speed:['ตั้งความเร็ว','speed ตัวเลข'],bridge:['ข้ามวงจร'],set:['สั่งรถ','set ระบบ'],call:['โทรหา','call ชื่อ'],code:['ใส่รหัส','code ตัวเลข'],take:['ยึดบัญชี','take บัญชี'],post:['โพสต์'],target:['เลือกเป้า','target ชื่อ'],plant:['ฝังโค้ด','plant จุด'],sleep:['ตั้งให้หลับ','sleep จำนวนวัน'],wake:['ปลุก','wake เป้าหมาย'],search:['ค้นหา','search คำค้น'],copy:['คัดลอก','copy files'],lock:['ล็อก','lock ระบบ'],tap:['ดักข้อมูล','tap จุด'],tune:['ตั้งสัญญาณ','tune รหัส'],test:['ทดสอบ','test สถานที่'],switch:['สับราง','switch ทางแยก'],diff:['บอกส่วนต่าง','diff จำนวนเงิน'],flag:['ชี้ตัว','flag ผู้ใช้'],print:['พิมพ์บันทึก'],bait:['วางเหยื่อล่อ','bait แฟ้ม'],trace:['แกะรอย'],cloak:['ลบร่องรอย -25%']};
+const USE='พิมพ์เอง หรือกดคำสั่งข้างบน';
+let filt='all';
+const by=m=>'จากคดีจริงปี '+m.y+(m.def?' คุณเป็นฝ่ายกัน':'');
+const pic=m=>`<div class="pic" aria-hidden="true">${scenes[m.sc](0,[])}</div>`;
+const menu=()=>{flush();S={v:'menu'};show('menu');$('scene').innerHTML=$('endArt').innerHTML='';
+  $('today').textContent=new Date().toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  $('prog').textContent=done.length?`ผ่านไปแล้ว ${done.length} คดี จาก ${M.length}`:`${M.length} คดี ยังไม่ผ่านสักคดี`;cards()};
+/* เรียงข่าวแบบหน้าหนังสือพิมพ์: ข่าวนำหนึ่งเรื่อง ที่เหลือกว้างไม่เท่ากัน เรื่องสุดท้ายยืดให้เต็มแถว */
+const cards=()=>{const top=M.findIndex((_,k)=>!done.includes(k)),li=top<0?0:top,m=M[li];
+  $('lead').innerHTML=pic(m)+`<div><p class="by">${by(m)}</p><h2>${m.t}</h2><p>${m.d}</p><button class="go" data-i="${li}">${done.length?'รับงานต่อ':'รับงานนี้'}</button></div>`;
+  for(const b of $('filt').children)b.setAttribute('aria-pressed',b.dataset.f==filt);
+  const L=M.map((m,i)=>[m,i,done.includes(i)]).filter(([m,i,x])=>i!=li&&(filt=='all'||(filt=='def'?m.def:filt=='atk'?!m.def:!x)));
+  $('none').hidden=!(filt=='todo'&&top<0);
+  let c=0;$('list').innerHTML=L.map(([m,i,x],k)=>{let w=[3,3,2,2,2,4,2][k%7];if(k==L.length-1)w=6-c;c=(c+w)%6;
+    return `<article class="w${w}">${pic(m)}<div><h3><button data-i="${i}">${m.t}</button></h3><p>${m.d}</p><p class="by">${by(m)}</p>${x?'<span class="stamp">ผ่านแล้ว</span>':''}</div></article>`}).join('')};
+const begin=i=>{flush();$('list').innerHTML=$('lead').innerHTML=$('endArt').innerHTML='';$('cmd').value='';$('use').textContent=USE;$('log').textContent='';S={v:'play',m:i,step:0,tr:0,got:[],log:[],cloak:1,hints:0,bad:0};show('play');side();say('chat',M[i].intro);say('','งงก็พิมพ์ help');if(matchMedia('(pointer:fine)').matches)$('cmd').focus()};
+const side=()=>{const m=M[S.m];$('mt').textContent=m.t;
+  $('scene').innerHTML=scenes[m.sc](S.step,S.got);$('cap').textContent=$('scene').firstChild.getAttribute('aria-label');
+  $('goals').innerHTML=m.steps.map((s,i)=>`<li class="${i<S.step?'ok':i==S.step?'now':''}">${s.g}</li>`).join('');
+  const n=m.steps.length,st=m.steps[S.step];
+  $('ts').textContent=st?`ขั้นที่ ${S.step+1} จาก ${n}`:'จบแล้ว';$('tg').textContent=st?st.g:'เรียบร้อย';$('hb').hidden=!st;
+  $('files').innerHTML='<span>ไฟล์ที่มี</span>'+Object.keys(m.files).map(f=>`<button type="button" data-f="${f}">${f}</button>`).join('');
+  $('chips').innerHTML=[...m.cmds.filter(c=>c!='cat'),...(S.cloak&&!m.def?['cloak']:[])].map(c=>`<button type="button" data-c="${c}"><code>${c}</code>${D[c][0]}</button>`).join('');meter()};
+const meter=()=>{const m=M[S.m],p=Math.min(100,Math.round(S.tr));$('ml').textContent=(m.ml||(m.def?'มัลแวร์ลาม':'ถูกแกะรอย'))+' '+p+'%';$('mb').style.transform=`scaleX(${p/100})`;$('meter').className=p>=60?'warn':''};
+const heat=n=>{S.tr=Math.max(0,S.tr+n);meter();if(S.tr>=100)finish(false)};
+const finish=w=>{flush();const m=M[S.m],i=S.m;S.won=w;
+  if(w&&!done.includes(i)){done.push(i);try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}}
+  $('end').className=w?'':'lost';
+  $('et').textContent=w?(S.bad?'รอดมาได้':'เนียนมาก'):m.lose?m.lose:m.def?'มัลแวร์ยึดทั้งโรงพยาบาล':'ตำรวจอยู่หน้าประตู';
+  $('es').textContent=w?(m.ml||(m.def?'มัลแวร์ลาม':'ถูกแกะรอย'))+` ${Math.round(S.tr)}% `+(S.bad?`พลาดไป ${S.bad} ที`:'ไม่พลาดเลยสักที')+(S.hints?` ถามมิ้นท์ ${S.hints} หน`:''):'ช้าไปหรือพลาดบ่อยไป เอาใหม่ได้ ไม่มีใครผ่านทุกงานในรอบแรก';
+  $('rt').textContent=m.real.t;$('rn').textContent=m.real.n;$('rc').textContent=m.real.c;
+  $('rl').innerHTML=m.real.l.map(x=>`<li>${x}</li>`).join('');$('rd').innerHTML=m.real.d.map(x=>`<li>${x}</li>`).join('');
+  $('next').textContent=!w?'เอาใหม่':i<M.length-1?'คดีต่อไป':'กลับหน้าแรก';$('again').hidden=!w;$('scene').innerHTML='';$('endArt').innerHTML=scenes[m.sc](S.step,S.got);show('end')};
+
+const run=raw=>{raw=raw.trim().replace(/\s+/g,' ').replace(/[’‘]/g,"'");if(!raw||S.v!='play'||S.lock)return;
+  flush();hist.push(raw);hi=hist.length;say('me','> '+raw);
+  const m=M[S.m],st=m.steps[S.step],lo=raw.toLowerCase(),a=lo.split(' ');
+  if(lo=='help'){say('','คำสั่งภารกิจ: '+m.cmds.join('  '));say('','ls ดูไฟล์   cat ชื่อไฟล์ เปิดอ่าน   clear ล้างจอ\nhint ขอคำใบ้ (+5%)'+(m.def?'':'   cloak ลบร่องรอย ใช้ได้ครั้งเดียว (-25%)'));return}
+  if(lo=='clear'){flush();$('log').textContent='';S.log=[];return}
+  if(lo=='ls'){say('',Object.keys(m.files).join('   '));return}
+  if(a[0]=='cat'){const f=m.files[a[1]];say(f?'':'bad',f||'ไม่พบไฟล์ มีอยู่: '+Object.keys(m.files).join('  '));return}
+  if(lo=='hint'){S.hints++;say('chat',st.h);heat(5);return}
+  if(lo=='cloak'&&!m.def){if(S.cloak){S.cloak=0;say('good','ลบร่องรอยแล้ว');heat(-25);side()}else say('bad','ใช้ไปแล้ว');return}
+  const hit=(st.cs?raw:lo).match(st.ok);
+  if(hit){
+    if(st.need){if(S.got.includes(hit[1])){say('','ทำไปแล้ว');return}
+      say('',st.part[S.got.length]);S.got.push(hit[1]);if(S.got.length<st.need){side();return}}
+    for(const l of st.out)l[0]=='+'?say('good',l.slice(1)):say('',l);
+    S.step++;side();
+    if(S.step>=m.steps.length){S.lock=1;const me=S;setTimeout(()=>{if(S===me)finish(true)},calm?1500:3600)}else say('chat',st.chat);
+    return}
+  for(const [r,t,p] of st.no||[])if(r.test(lo)){S.bad++;say('bad',t+` (+${p}%)`);heat(p);return}
+  if(m.steps.slice(0,S.step).some(s=>s.ok.test(lo))){say('','ทำขั้นตอนนี้ไปแล้ว');return}
+  S.bad++;say('bad',m.cmds.includes(a[0])?'คำสั่งนี้ยังไม่ได้ผลตอนนี้ ดูเป้าหมายปัจจุบัน (+3%)':'ไม่รู้จักคำสั่ง พิมพ์ help (+3%)');heat(3)};
+
+$('f').onsubmit=e=>{e.preventDefault();run($('cmd').value);$('cmd').value='';$('use').textContent=USE};
+$('cmd').onkeydown=e=>{const c=$('cmd');
+  if(e.key=='ArrowUp'&&hi>0){e.preventDefault();c.value=hist[--hi]}
+  else if(e.key=='ArrowDown'){e.preventDefault();hi=Math.min(hist.length,hi+1);c.value=hist[hi]||''}
+  else if(e.key=='Tab'&&c.value&&!e.shiftKey){const p=c.value.split(' '),w=p.pop().toLowerCase(),o=(p.length?Object.keys(M[S.m].files):[...M[S.m].cmds,'help','hint','clear','ls']).find(x=>x.startsWith(w));if(o&&o!=w){e.preventDefault();c.value=[...p,o].join(' ')+(p.length?'':' ')}}
+  else if(e.key.length==1)beep(1200,.015,.015)};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;if(!D[c][1])run(c);else{$('cmd').value=c+' ';$('use').textContent='รูปแบบ: '+D[c][1];$('cmd').focus()}};
+$('files').onclick=e=>{const f=e.target.dataset.f;if(f)run('cat '+f)};
+$('hb').onclick=()=>run('hint');
+$('filt').onclick=e=>{const f=e.target.dataset.f;if(f){filt=f;cards()}};
+$('scene').onclick=e=>{const g=e.target.closest('[data-cmd]');if(g)run(g.dataset.cmd)};
+$('list').onclick=$('lead').onclick=e=>{const b=e.target.closest('[data-i]');if(b)begin(+b.dataset.i)};
+$('quit').onclick=$('home').onclick=menu;
+$('again').onclick=()=>begin(S.m);
+$('next').onclick=()=>!S.won?begin(S.m):S.m<M.length-1?begin(S.m+1):menu();
+$('snd').onclick=()=>{sound=!sound;if(sound){ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();beep(660,.1)}$('snd').textContent=sound?'ปิดเสียง':'เปิดเสียง';$('snd').setAttribute('aria-pressed',sound)};
+setInterval(()=>{if(S.v=='play'&&!S.lock&&!document.hidden)heat(.17)},1000);
+
+const boot=d=>{menu();if(d&&d.v=='play'&&M[d.m]){S=d;show('play');side();S.log.forEach(paint);if(S.step>=M[S.m].steps.length)finish(true)}else if(d&&d.v=='end'&&M[d.m]){S=d;finish(d.won)}};
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>S);
+hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data);
+}
+</script>
+</body>
+</html>
